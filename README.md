@@ -66,3 +66,5 @@ Angle Lab 是个人网站内独立的项目原型，访问开发服务器中的 
 当前版本没有虚构任何业务指标。拿到真实数据后，建议在经历条目中加入“动作 + 方法 + 结果”的量化证据。
 
 AI 转型、项目选择和八周学习路线见 `docs/ai-portfolio-roadmap.md`。
+
+Angle Lab 第一阶段的 20 条案例评测摘要见 `docs/angle-lab-evaluation.md`。

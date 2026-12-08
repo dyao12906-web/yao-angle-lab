@@ -338,7 +338,7 @@ function Project() {
               </div>
               <div>
                 <span>PROOF</span>
-                <p>真实模型接口、三平台适配、本地评测记录与 CSV 导出均已跑通。</p>
+                <p>真实模型接口与 100 条生成结果已跑通，并完成 20 条案例初评、失败分析与 CSV 导出。</p>
               </div>
             </div>
 
