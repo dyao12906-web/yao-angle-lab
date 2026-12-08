@@ -41,7 +41,7 @@ function LabHeader() {
       <a className="lab-brand" href="/">
         <span className="lab-brand-mark">Y</span>
         <span>
-          <strong>YAO</strong>
+          <strong>姚端</strong>
           <small>PERSONAL ARCHIVE</small>
         </span>
       </a>

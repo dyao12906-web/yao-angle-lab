@@ -1846,7 +1846,7 @@ button {
 
 .contact-channels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1px;
   margin-top: auto;
   border: 1px solid rgba(9, 10, 10, 0.2);

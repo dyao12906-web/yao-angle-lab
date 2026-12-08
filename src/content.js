@@ -1,16 +1,19 @@
 export const profile = {
   // 只修改这里，就能更新整站的主要个人信息。
-  name: 'Yao',
-  chineseName: '姚',
+  name: '姚端',
+  chineseName: '姚端',
   role: 'Biology → Content → AI',
+  school: '北京科技大学',
+  major: '生物学',
+  education: '北京科技大学 · 生物学硕士',
   yearOfBirth: '1999',
   graduationYear: '2025',
   availability: 'OPEN TO WORK',
-  location: 'CHINA / OPEN TO RELOCATE',
+  location: 'BEIJING / OPEN TO OPPORTUNITIES',
   intro:
     '生物学硕士，做过内容、增长与用户。现在，把科研训练中的观察力、运营现场里的用户直觉，和正在学习中的 AI 工具放在一起。',
-  email: '',
-  wechat: '',
+  email: '995392441@qq.com',
+  wechat: 'NaudoAys',
   redbook: '',
   photo: '',
 }
@@ -46,12 +49,12 @@ export const experiences = [
     tags: ['策划', '内容营销', '项目执行'],
   },
   {
-    period: '— 2025',
-    company: '生物学硕士',
-    role: '生命科学训练',
+    period: '2025 届',
+    company: '北京科技大学',
+    role: '生物学硕士',
     type: 'MASTER’S DEGREE',
     summary:
-      '科研训练不只给了我一纸学历，也给了我拆解复杂问题、阅读证据和持续校准判断的方法。',
+      '北京科技大学生物学硕士。科研训练不只给了一纸学历，也给了拆解复杂问题、阅读证据和持续校准判断的方法。',
     highlights: [
       '建立结构化阅读、验证与复盘的研究习惯。',
       '理解生命健康议题背后的科学边界。',

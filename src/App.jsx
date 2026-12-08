@@ -258,7 +258,7 @@ function Hero() {
           <div className="hero-facts">
             <div>
               <span>基于</span>
-              <strong>生物学硕士</strong>
+              <strong>{profile.education}</strong>
             </div>
             <div>
               <span>专注</span>
@@ -733,7 +733,9 @@ function Contact() {
         <div className="contact-channels">
           <ContactChannel label="EMAIL" type="email" value={profile.email} />
           <ContactChannel label="WECHAT" type="wechat" value={profile.wechat} />
-          <ContactChannel label="RED" type="link" value={profile.redbook} />
+          {profile.redbook && (
+            <ContactChannel label="RED" type="link" value={profile.redbook} />
+          )}
         </div>
         <div className="contact-bottom">
           <p>
