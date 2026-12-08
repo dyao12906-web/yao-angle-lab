@@ -152,22 +152,30 @@ export async function POST(request, runtimeEnv = process.env) {
 ${brief.source}`
 
   try {
+    const requestPayload = {
+      model,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt },
+      ],
+      response_format: { type: 'json_object' },
+      temperature: 0.45,
+      max_tokens: 2400,
+    }
+
+    // DeepSeek enables thinking by default. This workflow needs a bounded
+    // JSON response, so disabling reasoning avoids truncation and latency.
+    if (baseUrl.includes('deepseek.com')) {
+      requestPayload.thinking = { type: 'disabled' }
+    }
+
     const upstream = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         authorization: `Bearer ${apiKey}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.45,
-        max_tokens: 2400,
-      }),
+      body: JSON.stringify(requestPayload),
       signal: AbortSignal.timeout(35000),
     })
 

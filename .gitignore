@@ -11,3 +11,5 @@ dist
 *.png
 !public/angle-lab-preview.png
 .netlify
+outputs/
+workbooks/
