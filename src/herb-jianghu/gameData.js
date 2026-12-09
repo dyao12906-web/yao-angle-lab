@@ -161,15 +161,15 @@ export function createInitialState() {
     watered: false,
   }))
 
-  plots[2] = { id: 2, crop: 'dew', stage: 1, watered: true }
-  plots[5] = { id: 5, crop: 'ember', stage: 1, watered: true }
-  plots[9] = { id: 9, crop: 'moss', stage: 1, watered: true }
-  plots[12] = { id: 12, crop: 'night', stage: 1, watered: true }
+  plots[2] = { id: 2, crop: 'dew', stage: 0, watered: false }
+  plots[5] = { id: 5, crop: 'ember', stage: 0, watered: false }
+  plots[9] = { id: 9, crop: 'moss', stage: 0, watered: false }
+  plots[12] = { id: 12, crop: 'night', stage: 0, watered: false }
 
   return {
     version: 1,
     day: 1,
-    weatherIndex: 0,
+    weatherIndex: 2,
     energy: 8,
     silver: 8,
     reputation: 0,

@@ -260,6 +260,57 @@ a:focus-visible {
   line-height: 1.55;
 }
 
+.tool-instruction {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--sage);
+  color: var(--ink);
+  background: #dfe7d3;
+}
+
+.tool-instruction.tool-water {
+  border-left-color: #5c8790;
+  background: #dce8e6;
+}
+
+.tool-instruction.tool-harvest {
+  border-left-color: var(--gold);
+  background: #efe2be;
+}
+
+.tool-instruction > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tool-instruction span {
+  color: var(--ink-faint);
+  font-size: 10px;
+}
+
+.tool-instruction strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tool-instruction p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.tool-instruction b {
+  color: var(--forest);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
 .garden-scene {
   position: relative;
   min-height: 610px;
@@ -345,6 +396,17 @@ a:focus-visible {
 .garden-plot.is-mature {
   border-color: var(--crop-color);
   box-shadow: inset 0 0 0 2px rgba(250, 245, 228, 0.18);
+}
+
+.garden-plot.is-blocked {
+  opacity: 0.66;
+  filter: saturate(0.8);
+}
+
+.garden-plot.is-blocked:hover {
+  border-color: #745c42;
+  box-shadow: none;
+  transform: none;
 }
 
 .plot-grid-mark {
@@ -449,22 +511,37 @@ a:focus-visible {
   top: 8px;
   right: 8px;
   bottom: auto;
-  left: auto;
+  left: 8px;
+  padding: 3px 5px;
   color: rgba(255, 246, 224, 0.72);
+  background: rgba(49, 37, 24, 0.3);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 8px;
+  text-align: center;
 }
 
 .is-mature .plot-status {
   color: #fff3af;
 }
 
-.water-drop {
+.growth-dots {
   position: absolute;
-  bottom: 8px;
+  bottom: 28px;
   left: 8px;
-  color: #ccebf1;
-  font-size: 10px;
+  display: flex;
+  gap: 3px;
+}
+
+.growth-dots i {
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(255, 249, 231, 0.55);
+  border-radius: 50%;
+}
+
+.growth-dots i.is-filled {
+  background: #fff0af;
+  border-color: #fff0af;
 }
 
 .plot-action {
@@ -472,22 +549,20 @@ a:focus-visible {
   top: 29%;
   left: 50%;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: auto;
+  min-width: 39px;
+  height: 31px;
+  padding: 0 8px;
   place-items: center;
   border: 2px solid #f3e7c9;
   border-radius: 50%;
   color: var(--forest);
   background: #f3e7c9;
   font-family: 'STSong', 'Songti SC', serif;
-  font-size: 13px;
-  opacity: 0;
+  font-size: 11px;
+  opacity: 0.9;
   transform: translateX(-50%);
   transition: opacity 0.2s ease;
-}
-
-.garden-plot.can-act:hover .plot-action {
-  opacity: 1;
 }
 
 .garden-toolbar {

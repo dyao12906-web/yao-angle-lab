@@ -32,11 +32,13 @@ function Plot({ plot, tool, onAct }) {
     (tool === 'water' && crop && !plot.watered && !mature) ||
     (tool === 'harvest' && mature)
 
+  const blocked = !canAct
+
   return (
     <button
       className={`garden-plot ${crop ? 'has-crop' : 'is-empty'} ${
         mature ? 'is-mature' : ''
-      } ${canAct ? 'can-act' : ''}`}
+      } ${canAct ? 'can-act' : ''} ${blocked ? 'is-blocked' : ''}`}
       type="button"
       onClick={() => onAct(plot)}
       style={
@@ -65,14 +67,26 @@ function Plot({ plot, tool, onAct }) {
           </span>
           <span className="plot-crop-name">{crop.name}</span>
           <span className="plot-status">
-            {mature ? '可收获' : `${plot.stage}/${crop.days} 日`}
+            {mature
+              ? '成熟 · 可收获'
+              : plot.watered
+                ? '已浇水 · 明日生长'
+                : `缺水 · ${plot.stage}/${crop.days} 日`}
           </span>
-          {plot.watered && <span className="water-drop">水</span>}
+          <span className="growth-dots" aria-hidden="true">
+            {Array.from({ length: crop.days }).map((_, index) => (
+              <i className={index < plot.stage ? 'is-filled' : ''} key={index} />
+            ))}
+          </span>
         </>
       ) : (
         <span className="empty-mark">+</span>
       )}
-      {canAct && <span className="plot-action">{tool === 'plant' ? '种' : tool === 'water' ? '浇' : '收'}</span>}
+      {canAct && (
+        <span className="plot-action">
+          {tool === 'plant' ? '播种' : tool === 'water' ? '浇水' : '采收'}
+        </span>
+      )}
     </button>
   )
 }
@@ -183,6 +197,27 @@ function GardenGame() {
     availablePatients.find((patient) => patient.id === state.selectedCase) ||
     availablePatients.find((patient) => !state.completedCases[patient.id]) ||
     availablePatients.at(-1)
+  const actionableCount = state.plots.filter((plot) => {
+    const crop = plot.crop ? crops[plot.crop] : null
+    const mature = crop && plot.stage >= crop.days
+    if (state.selectedTool === 'plant') return !crop
+    if (state.selectedTool === 'water') return crop && !plot.watered && !mature
+    return mature
+  }).length
+  const toolCopy = {
+    plant: {
+      title: '播种',
+      hint: '选择下方种子，再点击发光空地。',
+    },
+    water: {
+      title: '浇水',
+      hint: '只点击标着“缺水”的药草；已浇水和成熟地块不可再浇水。',
+    },
+    harvest: {
+      title: '采收',
+      hint: '只点击标着“成熟”的药草，收获后进入药篓。',
+    },
+  }
 
   useEffect(() => {
     saveGame(state)
@@ -194,10 +229,18 @@ function GardenGame() {
   })
 
   const actOnPlot = (plot) => {
-    if (state.energy <= 0 || state.ended) return
+    if (state.energy <= 0 || state.ended) {
+      setState((current) => pushLog(current, '今天已经没有精力了，先收工入夜吧。'))
+      return
+    }
 
     if (state.selectedTool === 'plant') {
-      if (plot.crop) return
+      if (plot.crop) {
+        setState((current) =>
+          pushLog(current, `这块地已经种了${crops[plot.crop].name}。`),
+        )
+        return
+      }
       const crop = crops[state.selectedCrop]
       if (!state.seeds[crop.id]) {
         setState((current) =>
@@ -225,20 +268,50 @@ function GardenGame() {
     }
 
     if (state.selectedTool === 'water') {
-      if (!plot.crop || plot.watered || plot.stage >= crops[plot.crop].days) return
-      setState((current) => ({
-        ...current,
-        energy: current.energy - 1,
-        plots: current.plots.map((item) =>
-          item.id === plot.id ? { ...item, watered: true } : item,
-        ),
-      }))
+      if (!plot.crop) {
+        setState((current) => pushLog(current, '这块地还没有种下草药。'))
+        return
+      }
+      if (plot.stage >= crops[plot.crop].days) {
+        setState((current) =>
+          pushLog(current, `${crops[plot.crop].name}已经成熟，切到“采收”收获。`),
+        )
+        return
+      }
+      if (plot.watered) {
+        setState((current) =>
+          pushLog(current, `${crops[plot.crop].name}今天已经浇过水了。`),
+        )
+        return
+      }
+      setState((current) => {
+        const next = {
+          ...current,
+          energy: current.energy - 1,
+          plots: current.plots.map((item) =>
+            item.id === plot.id ? { ...item, watered: true } : item,
+          ),
+        }
+        return pushLog(
+          next,
+          `给${crops[plot.crop].name}浇了水。它会在明早继续生长。`,
+        )
+      })
       return
     }
 
     if (state.selectedTool === 'harvest') {
       const crop = plot.crop ? crops[plot.crop] : null
-      if (!crop || plot.stage < crop.days) return
+      if (!crop) {
+        setState((current) => pushLog(current, '这块空地暂时没有可以采收的草药。'))
+        return
+      }
+      if (plot.stage < crop.days) {
+        setState((current) =>
+          pushLog(current, `${crop.name}还没有成熟，记得先浇水再结束今天。`),
+        )
+        return
+      }
       setState((current) => {
         const next = {
           ...current,
@@ -345,6 +418,15 @@ function GardenGame() {
               <strong>至少完成一个药案</strong>
               <small>四日之后，药庐会留下你的选择。</small>
             </div>
+          </div>
+
+          <div className={`tool-instruction tool-${state.selectedTool}`}>
+            <div>
+              <span>当前操作</span>
+              <strong>{toolCopy[state.selectedTool].title}</strong>
+            </div>
+            <p>{toolCopy[state.selectedTool].hint}</p>
+            <b>{actionableCount} 块地可操作</b>
           </div>
 
           <div className="garden-scene">
