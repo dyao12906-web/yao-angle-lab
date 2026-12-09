@@ -399,6 +399,33 @@ function Project() {
             </div>
           </div>
         </div>
+
+        <a className="next-build reveal" href="/memory-inn/">
+          <div className="next-build-index">
+            <span>BUILD / 02</span>
+            <span>IN DEVELOPMENT</span>
+          </div>
+          <div className="next-build-copy">
+            <p>AI CHARACTER MEMORY EXPERIMENT</p>
+            <h3>
+              记忆旅馆
+              <em>Memory Inn</em>
+            </h3>
+          </div>
+          <div className="next-build-description">
+            <p>
+              一个会记住玩家选择、态度和承诺的末世叙事原型。刷新页面以后，
+              角色仍然知道上一晚发生过什么。
+            </p>
+            <span>
+              进入试验场
+              <ArrowUpRight />
+            </span>
+          </div>
+          <div className="next-build-orbit" aria-hidden="true">
+            <span>M</span>
+          </div>
+        </a>
       </div>
     </section>
   )

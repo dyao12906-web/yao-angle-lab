@@ -3,13 +3,14 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { POST as generateWithAI } from './api/generate.js'
+import { POST as memoryWithAI } from './api/memory.js'
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 function localApiPlugin() {
   let fileEnv = {}
 
-  const middleware = async (request, response, next) => {
+  const createMiddleware = (handler) => async (request, response, next) => {
     if (request.method !== 'POST') {
       next()
       return
@@ -26,7 +27,7 @@ function localApiPlugin() {
         },
         body,
       })
-      const apiResponse = await generateWithAI(apiRequest, {
+      const apiResponse = await handler(apiRequest, {
         ...process.env,
         ...fileEnv,
       })
@@ -46,10 +47,12 @@ function localApiPlugin() {
       fileEnv = loadEnv(config.mode, projectRoot, '')
     },
     configureServer(server) {
-      server.middlewares.use('/api/generate', middleware)
+      server.middlewares.use('/api/generate', createMiddleware(generateWithAI))
+      server.middlewares.use('/api/memory', createMiddleware(memoryWithAI))
     },
     configurePreviewServer(server) {
-      server.middlewares.use('/api/generate', middleware)
+      server.middlewares.use('/api/generate', createMiddleware(generateWithAI))
+      server.middlewares.use('/api/memory', createMiddleware(memoryWithAI))
     },
   }
 }
@@ -61,6 +64,7 @@ export default defineConfig({
       input: {
         portfolio: resolve(projectRoot, 'index.html'),
         angleLab: resolve(projectRoot, 'angle-lab/index.html'),
+        memoryInn: resolve(projectRoot, 'memory-inn/index.html'),
       },
     },
   },

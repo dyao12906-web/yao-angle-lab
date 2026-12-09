@@ -10,3 +10,9 @@
   to = "/.netlify/functions/generate"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/memory"
+  to = "/.netlify/functions/memory"
+  status = 200
+  force = true
