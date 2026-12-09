@@ -65,6 +65,7 @@ export default defineConfig({
         portfolio: resolve(projectRoot, 'index.html'),
         angleLab: resolve(projectRoot, 'angle-lab/index.html'),
         memoryInn: resolve(projectRoot, 'memory-inn/index.html'),
+        greyline: resolve(projectRoot, 'greyline/index.html'),
       },
     },
   },

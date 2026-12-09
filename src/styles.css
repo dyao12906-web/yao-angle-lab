@@ -1021,7 +1021,7 @@ button {
 .next-build {
   position: relative;
   display: grid;
-  grid-template-columns: 150px minmax(300px, 0.85fr) minmax(300px, 1fr) 160px;
+  grid-template-columns: 150px minmax(300px, 0.85fr) minmax(300px, 1fr) 270px;
   align-items: center;
   gap: clamp(25px, 4vw, 70px);
   margin-top: 110px;
@@ -1105,38 +1105,48 @@ button {
   letter-spacing: 0.06em;
 }
 
-.next-build-orbit {
+.next-build-preview {
   position: relative;
-  display: grid;
-  width: 130px;
-  height: 130px;
-  place-items: center;
+  width: 270px;
+  aspect-ratio: 1.55;
   justify-self: end;
-  border: 1px solid rgba(255, 178, 107, 0.15);
-  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 178, 107, 0.22);
+  background: #080a09;
 }
 
-.next-build-orbit::before,
-.next-build-orbit::after {
+.next-build-preview::after {
   position: absolute;
-  border: 1px solid rgba(255, 178, 107, 0.07);
-  border-radius: 50%;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(8, 9, 9, 0.6), transparent 45%);
   content: '';
 }
 
-.next-build-orbit::before {
-  inset: 14px;
+.next-build-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.68;
+  transition:
+    opacity 0.35s ease,
+    transform 0.6s var(--ease);
 }
 
-.next-build-orbit::after {
-  inset: 32px;
+.next-build:hover .next-build-preview img {
+  opacity: 0.85;
+  transform: scale(1.03);
 }
 
-.next-build-orbit span {
+.next-build-preview > span {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: 8px;
   color: var(--orange);
-  font-family: 'STSong', 'Songti SC', serif;
-  font-size: 42px;
-  font-style: italic;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  letter-spacing: 0.08em;
 }
 
 .experience-item {
@@ -2249,7 +2259,7 @@ a.contact-channel:hover strong {
     grid-column: 2;
   }
 
-  .next-build-orbit {
+  .next-build-preview {
     display: none;
   }
 

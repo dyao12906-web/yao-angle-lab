@@ -400,30 +400,31 @@ function Project() {
           </div>
         </div>
 
-        <a className="next-build reveal" href="/memory-inn/">
+        <a className="next-build reveal" href="/greyline/">
           <div className="next-build-index">
             <span>BUILD / 02</span>
-            <span>IN DEVELOPMENT</span>
+            <span>PLAYABLE PROTOTYPE</span>
           </div>
           <div className="next-build-copy">
-            <p>AI CHARACTER MEMORY EXPERIMENT</p>
+            <p>TOP-DOWN STEALTH EXTRACTION</p>
             <h3>
-              记忆旅馆
-              <em>Memory Inn</em>
+              灰线
+              <em>Greyline Prototype</em>
             </h3>
           </div>
           <div className="next-build-description">
             <p>
-              一个会记住玩家选择、态度和承诺的末世叙事原型。刷新页面以后，
-              角色仍然知道上一晚发生过什么。
+              潜入封控旅馆，搜刮数据核心，利用声音和视线躲避巡逻守卫，
+              在警戒升级前决定何时撤离。
             </p>
             <span>
-              进入试验场
+              进入灰线
               <ArrowUpRight />
             </span>
           </div>
-          <div className="next-build-orbit" aria-hidden="true">
-            <span>M</span>
+          <div className="next-build-preview">
+            <img src="/greyline-preview.png" alt="灰线潜行撤离游戏任务简报界面" />
+            <span>PLAYABLE</span>
           </div>
         </a>
       </div>

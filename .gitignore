@@ -10,6 +10,7 @@ dist
 .edge-test
 *.png
 !public/angle-lab-preview.png
+!public/greyline-preview.png
 .netlify
 outputs/
 workbooks/
