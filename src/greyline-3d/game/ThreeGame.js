@@ -6,6 +6,30 @@ const WORLD_DEPTH = 40
 const REQUIRED_CORES = 2
 const MISSION_SECONDS = 150
 
+const lootTypes = {
+  chip: {
+    label: '数据芯片',
+    value: 300,
+    weight: 0.8,
+    color: 0xd9ff65,
+    signal: 0,
+  },
+  module: {
+    label: '服务器模块',
+    value: 550,
+    weight: 1.8,
+    color: 0xffb36b,
+    signal: 4.6,
+  },
+  vault: {
+    label: '加密核心',
+    value: 850,
+    weight: 2.8,
+    color: 0xff654f,
+    signal: 3.2,
+  },
+}
+
 const wallDefs = [
   { x: 0, z: -19.75, sx: 48, sz: 0.5 },
   { x: 0, z: 19.75, sx: 48, sz: 0.5 },
@@ -42,12 +66,12 @@ const wallDefs = [
 ]
 
 const corePositions = [
-  { x: -15, z: -15, room: 'ARCHIVE' },
-  { x: -12, z: -7, room: 'ARCHIVE' },
-  { x: 14, z: -15, room: 'LAB' },
-  { x: 18.5, z: -7, room: 'LAB' },
-  { x: -15, z: 12, room: 'STORAGE' },
-  { x: 15, z: 12, room: 'SECURITY' },
+  { x: -15, z: -15, room: 'ARCHIVE', type: 'chip' },
+  { x: -12, z: -7, room: 'ARCHIVE', type: 'vault' },
+  { x: 14, z: -15, room: 'LAB', type: 'module' },
+  { x: 18.5, z: -7, room: 'LAB', type: 'chip' },
+  { x: -15, z: 12, room: 'STORAGE', type: 'module' },
+  { x: 15, z: 12, room: 'SECURITY', type: 'vault' },
 ]
 
 const hidePositions = [
@@ -77,6 +101,12 @@ const guardRoutes = [
     new THREE.Vector3(20, 0, 13),
     new THREE.Vector3(14, 0, 13),
   ],
+]
+
+const backupRoute = [
+  new THREE.Vector3(0, 0, -8),
+  new THREE.Vector3(0, 0, 5),
+  new THREE.Vector3(-5, 0, 5),
 ]
 
 const up = new THREE.Vector3(0, 1, 0)
@@ -131,14 +161,17 @@ function createTextSprite(text, color = '#d9ff65', scale = 1) {
 }
 
 export class ThreeGame {
-  constructor(container, callbacks = {}) {
+  constructor(container, callbacks = {}, options = {}) {
     this.container = container
     this.callbacks = callbacks
+    this.loadout = options.loadout === 'carrier' ? 'carrier' : 'silent'
     this.paused = false
     this.finished = false
     this.timeLeft = MISSION_SECONDS
     this.loot = 0
+    this.lootValue = 0
     this.weight = 0
+    this.carriedSignals = []
     this.noise = 0
     this.lastFootstep = 0
     this.keys = {}
@@ -149,6 +182,12 @@ export class ThreeGame {
     this.playerHeight = 1.64
     this.lastStateUpdate = 0
     this.lastTime = performance.now()
+    this.signalTimer = 0
+    this.radioTimer = 0
+    this.backupSpawned = false
+    this.previousAlert = 'QUIET'
+    this.audioContext = null
+    this.ambientAudio = null
 
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color(0x060907)
@@ -179,6 +218,8 @@ export class ThreeGame {
       if (!this.finished && !this.paused) this.pause()
     })
     this.controls.addEventListener('lock', () => {
+      this.initAudio()
+      this.audioContext?.resume?.()
       this.callbacks.onLockChange?.(true)
     })
 
@@ -392,14 +433,15 @@ export class ThreeGame {
 
   addCores() {
     this.cores = corePositions.map((position, index) => {
+      const loot = lootTypes[position.type]
       const group = new THREE.Group()
       group.position.set(position.x, 0.5, position.z)
 
       const core = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.28, 0),
         new THREE.MeshStandardMaterial({
-          color: 0xd9ff65,
-          emissive: 0x6f8d12,
+          color: loot.color,
+          emissive: loot.color,
           emissiveIntensity: 1.8,
           roughness: 0.25,
           metalness: 0.55,
@@ -411,7 +453,7 @@ export class ThreeGame {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.48, 0.018, 8, 32),
         new THREE.MeshBasicMaterial({
-          color: 0xd9ff65,
+          color: loot.color,
           transparent: true,
           opacity: 0.45,
         }),
@@ -419,15 +461,28 @@ export class ThreeGame {
       ring.rotation.x = Math.PI / 2
       group.add(ring)
 
-      const light = new THREE.PointLight(0xd9ff65, 1.4, 4.5, 2)
+      const light = new THREE.PointLight(loot.color, 1.4, 4.5, 2)
       group.add(light)
 
-      const label = createTextSprite(`CORE 0${index + 1}`, '#d9ff65', 0.55)
+      const label = createTextSprite(
+        `${loot.label} · ${loot.value}`,
+        `#${loot.color.toString(16).padStart(6, '0')}`,
+        0.55,
+      )
       label.position.y = 0.9
       group.add(label)
 
       this.scene.add(group)
-      return { ...position, group, core, ring, light, collected: false, index }
+      return {
+        ...position,
+        ...loot,
+        group,
+        core,
+        ring,
+        light,
+        collected: false,
+        index,
+      }
     })
   }
 
@@ -622,6 +677,78 @@ export class ThreeGame {
     })
   }
 
+  initAudio() {
+    if (this.audioContext) return
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!AudioContextClass) return
+    try {
+      const context = new AudioContextClass()
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      oscillator.type = 'sine'
+      oscillator.frequency.value = 41
+      gain.gain.value = 0.012
+      oscillator.connect(gain)
+      gain.connect(context.destination)
+      oscillator.start()
+      this.audioContext = context
+      this.ambientAudio = { oscillator, gain }
+    } catch {
+      this.audioContext = null
+    }
+  }
+
+  playTone(frequency, duration = 0.12, volume = 0.03, type = 'sine', delay = 0) {
+    if (!this.audioContext) return
+    const start = this.audioContext.currentTime + delay
+    const oscillator = this.audioContext.createOscillator()
+    const gain = this.audioContext.createGain()
+    oscillator.type = type
+    oscillator.frequency.setValueAtTime(frequency, start)
+    gain.gain.setValueAtTime(volume, start)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    oscillator.connect(gain)
+    gain.connect(this.audioContext.destination)
+    oscillator.start(start)
+    oscillator.stop(start + duration)
+  }
+
+  playNoise(duration = 0.18, volume = 0.025) {
+    if (!this.audioContext) return
+    const frameCount = Math.floor(this.audioContext.sampleRate * duration)
+    const buffer = this.audioContext.createBuffer(
+      1,
+      frameCount,
+      this.audioContext.sampleRate,
+    )
+    const data = buffer.getChannelData(0)
+    for (let index = 0; index < frameCount; index += 1) {
+      data[index] = (Math.random() * 2 - 1) * (1 - index / frameCount)
+    }
+    const source = this.audioContext.createBufferSource()
+    const gain = this.audioContext.createGain()
+    source.buffer = buffer
+    gain.gain.value = volume
+    source.connect(gain)
+    gain.connect(this.audioContext.destination)
+    source.start()
+  }
+
+  playFootstep(sprinting) {
+    this.playTone(sprinting ? 82 : 64, 0.07, sprinting ? 0.045 : 0.022, 'triangle')
+  }
+
+  playPickup() {
+    this.playTone(520, 0.16, 0.045)
+    this.playTone(780, 0.22, 0.032, 'sine', 0.08)
+  }
+
+  playRadioAlert() {
+    this.playNoise(0.34, 0.035)
+    this.playTone(690, 0.11, 0.035, 'square', 0.06)
+    this.playTone(690, 0.11, 0.035, 'square', 0.24)
+  }
+
   resize() {
     if (!this.container) return
     const width = this.container.clientWidth
@@ -638,6 +765,7 @@ export class ThreeGame {
   toggleFlashlight() {
     if (this.paused || this.finished) return
     this.flashlight.visible = !this.flashlight.visible
+    this.playTone(this.flashlight.visible ? 640 : 390, 0.06, 0.018, 'square')
     this.addLog(this.flashlight.visible ? '手电已打开。光束会暴露你的方向。' : '手电已关闭。')
     this.emitState(true)
   }
@@ -682,6 +810,7 @@ export class ThreeGame {
 
     this.updatePlayer(delta, now)
     this.updateLightDirection()
+    this.updateCarriedSignals(delta)
     this.updateGuards(delta)
     this.updateEnvironment(delta)
     this.updateInteraction()
@@ -721,7 +850,9 @@ export class ThreeGame {
     if (movement.lengthSq() > 0) {
       movement.normalize()
       const sprinting = Boolean(this.keys.ShiftLeft) && !crouching
-      const speed = crouching ? 1.55 : sprinting ? 5.25 : 3.2
+      const baseSpeed = crouching ? 1.55 : sprinting ? 5.25 : 3.2
+      const weightFactor = this.loadout === 'carrier' ? 0.045 : 0.085
+      const speed = baseSpeed * Math.max(0.62, 1 - this.weight * weightFactor)
       const candidateX = this.camera.position.x + movement.x * speed * delta
       const candidateZ = this.camera.position.z + movement.z * speed * delta
 
@@ -732,14 +863,16 @@ export class ThreeGame {
         this.camera.position.z = candidateZ
       }
 
-      const targetNoise = crouching ? 12 : sprinting ? 92 : 39
+      const loadoutNoise = this.loadout === 'silent' ? 0.62 : 1
+      const targetNoise = (crouching ? 12 : sprinting ? 92 : 39) * loadoutNoise
       this.noise = THREE.MathUtils.lerp(this.noise, targetNoise, Math.min(1, delta * 7))
       if (now - this.lastFootstep > (sprinting ? 300 : 510)) {
         this.lastFootstep = now
+        this.playFootstep(sprinting)
         this.hearNoise(
           this.camera.position.x,
           this.camera.position.z,
-          crouching ? 2.3 : sprinting ? 8 : 4.5,
+          (crouching ? 2.3 : sprinting ? 8 : 4.5) * loadoutNoise,
         )
       }
     } else {
@@ -761,6 +894,18 @@ export class ThreeGame {
     this.camera.getWorldDirection(direction)
     this.flashlight.position.copy(this.camera.position)
     this.flashlightTarget.position.copy(this.camera.position).addScaledVector(direction, 12)
+  }
+
+  updateCarriedSignals(delta) {
+    if (!this.carriedSignals.length) return
+    this.signalTimer += delta
+    const shortestInterval = Math.min(...this.carriedSignals.map((item) => item.signal))
+    if (this.signalTimer < shortestInterval) return
+
+    this.signalTimer = 0
+    this.hearNoise(this.camera.position.x, this.camera.position.z, 7.2)
+    this.playTone(940, 0.09, 0.022, 'square')
+    this.addLog('加密物资发出了短促信号。附近守卫开始靠近。')
   }
 
   collides(x, z) {
@@ -794,7 +939,7 @@ export class ThreeGame {
     const dx = this.camera.position.x - guard.group.position.x
     const dz = this.camera.position.z - guard.group.position.z
     const distance = Math.hypot(dx, dz)
-    const range = this.crouching ? 8.5 : 12
+    const range = (this.crouching ? 8.5 : 12) + (this.flashlight.visible ? 4.2 : 0)
     if (distance > range) return false
     const targetAngle = Math.atan2(dx, dz)
     if (Math.abs(Math.atan2(Math.sin(targetAngle - guard.facing), Math.cos(targetAngle - guard.facing))) > 0.9) {
@@ -905,6 +1050,26 @@ export class ThreeGame {
       : this.guards.some((guard) => guard.state === 'investigate' || guard.state === 'search')
         ? 'SEARCHING'
         : 'QUIET'
+
+    if (this.alert === 'DANGER' && this.previousAlert !== 'DANGER') {
+      this.playRadioAlert()
+      this.addLog('守卫使用了无线电，正在呼叫增援。')
+    }
+    this.previousAlert = this.alert
+
+    const hasActiveChase = this.guards.some((guard) => guard.state === 'chase')
+    if (hasActiveChase && !this.backupSpawned) {
+      this.radioTimer += delta
+      if (this.radioTimer >= 2.6) {
+        const backup = this.createGuard(this.guards.length, backupRoute)
+        backup.state = 'investigate'
+        backup.suspicion = 0.5
+        backup.investigateTarget = this.camera.position.clone()
+        this.guards.push(backup)
+        this.backupSpawned = true
+        this.addLog('增援从中央通道进入。')
+      }
+    }
   }
 
   updateEnvironment(delta) {
@@ -945,7 +1110,7 @@ export class ThreeGame {
         nearest = {
           type: 'core',
           core,
-          text: `回收 CORE 0${core.index + 1}`,
+          text: `回收 ${core.label} · 价值 ${core.value}`,
         }
         nearestDistance = distance
       }
@@ -1001,9 +1166,14 @@ export class ThreeGame {
       this.nearest.core.collected = true
       this.nearest.core.group.visible = false
       this.loot += 1
-      this.weight += 1.4
+      this.lootValue += this.nearest.core.value
+      this.weight += this.nearest.core.weight
+      if (this.nearest.core.signal) this.carriedSignals.push(this.nearest.core)
       this.hearNoise(this.nearest.core.x, this.nearest.core.z, 6.5)
-      this.addLog(`回收 CORE 0${this.nearest.core.index + 1}。附近的守卫听见了。`)
+      this.playPickup()
+      this.addLog(
+        `回收${this.nearest.core.label}，价值 ${this.nearest.core.value}。附近的守卫听见了。`,
+      )
     } else if (this.nearest.type === 'exit') {
       if (this.loot >= REQUIRED_CORES) {
         this.finish(
@@ -1025,8 +1195,10 @@ export class ThreeGame {
     const state = {
       timeLeft: Math.max(0, this.timeLeft),
       loot: this.loot,
+      lootValue: this.lootValue,
       requiredCores: REQUIRED_CORES,
       weight: this.weight,
+      loadout: this.loadout,
       noise: Math.round(this.noise),
       interaction: this.interaction,
       alert: this.alert,
@@ -1044,12 +1216,13 @@ export class ThreeGame {
     this.controls.unlock()
     const score = Math.max(
       0,
-      this.loot * 500 + Math.round(this.timeLeft * 8) - (type === 'failure' ? 300 : 0),
+      this.lootValue + Math.round(this.timeLeft * 8) - (type === 'failure' ? 300 : 0),
     )
     this.callbacks.onEnd?.({
       type,
       reason,
       loot: this.loot,
+      lootValue: this.lootValue,
       score,
       timeLeft: this.timeLeft,
     })

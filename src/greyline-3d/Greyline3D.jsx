@@ -2,16 +2,30 @@ import { useEffect, useRef, useState } from 'react'
 import { ThreeGame } from './game/ThreeGame.js'
 
 const PROFILE_KEY = 'greyline-3d-profile-v1'
+const LOADOUTS = {
+  silent: {
+    name: '静音鞋垫',
+    tag: 'STEALTH',
+    description: '移动噪音降低 38%，适合绕开巡逻和搜索。',
+  },
+  carrier: {
+    name: '加固背带',
+    tag: 'CARGO',
+    description: '负重对速度的影响降低约 47%，适合多拿高价值物资。',
+  },
+}
 const INITIAL_STATE = {
   timeLeft: 150,
   loot: 0,
   requiredCores: 2,
   weight: 0,
+  lootValue: 0,
   noise: 0,
   interaction: '',
   alert: 'QUIET',
   flashlight: true,
   hidden: false,
+  loadout: 'silent',
   logs: ['进入封锁区。尽量别让手电照到守卫。'],
 }
 
@@ -44,7 +58,7 @@ function HomeLink() {
   )
 }
 
-function Menu({ onStart, profile }) {
+function Menu({ onStart, profile, loadout, setLoadout }) {
   return (
     <div className="g3-menu">
       <div className="g3-noise" />
@@ -85,6 +99,27 @@ function Menu({ onStart, profile }) {
             </div>
           </div>
 
+          <div className="g3-loadout">
+            <div className="g3-loadout-head">
+              <span>LOADOUT / 行动装备</span>
+              <span>二选一</span>
+            </div>
+            <div className="g3-loadout-options">
+              {Object.entries(LOADOUTS).map(([key, item]) => (
+                <button
+                  className={loadout === key ? 'is-active' : ''}
+                  type="button"
+                  onClick={() => setLoadout(key)}
+                  key={key}
+                >
+                  <span>{item.tag}</span>
+                  <strong>{item.name}</strong>
+                  <small>{item.description}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <button className="g3-start" type="button" onClick={onStart}>
             <span>
               进入封锁区
@@ -97,6 +132,7 @@ function Menu({ onStart, profile }) {
             <span>行动 {profile.runs || 0}</span>
             <span>撤离 {profile.successes || 0}</span>
             <span>最高评分 {profile.bestScore || 0}</span>
+            <span>累计价值 {profile.totalValue || 0}</span>
           </div>
         </section>
 
@@ -186,7 +222,7 @@ function Hud({ state, onPause, onHome }) {
           ))}
           <span>{state.loot} / {state.requiredCores}</span>
         </div>
-        <p>负重 {state.weight.toFixed(1)} KG</p>
+        <p>负重 {state.weight.toFixed(1)} KG · 价值 {state.lootValue}</p>
       </aside>
 
       <aside className="g3-log">
@@ -195,6 +231,11 @@ function Hud({ state, onPause, onHome }) {
           <p key={`${log}-${index}`}>{log}</p>
         ))}
       </aside>
+
+      <div className="g3-loadout-chip">
+        <span>LOADOUT</span>
+        <strong>{LOADOUTS[state.loadout]?.name || LOADOUTS.silent.name}</strong>
+      </div>
 
       <div className="g3-interaction">
         {state.interaction && <span>[E] {state.interaction}</span>}
@@ -211,6 +252,7 @@ function Hud({ state, onPause, onHome }) {
           <span>NOISE</span>
           <div><i style={{ width: `${state.noise}%` }} /></div>
           <span>LIGHT {state.flashlight ? 'ON' : 'OFF'}</span>
+          <span>VALUE {state.lootValue}</span>
         </div>
       </div>
     </div>
@@ -226,7 +268,8 @@ function Result({ result, profile, onRetry, onMenu }) {
       <h2>{success ? '信号已带出。' : '你没能离开。'}</h2>
       <p>{result.reason}</p>
       <div className="g3-result-stats">
-        <div><span>核心</span><strong>{result.loot}</strong></div>
+        <div><span>物资</span><strong>{result.loot}</strong></div>
+        <div><span>价值</span><strong>{result.lootValue}</strong></div>
         <div><span>剩余时间</span><strong>{Math.ceil(result.timeLeft)}s</strong></div>
         <div><span>评分</span><strong>{result.score}</strong></div>
       </div>
@@ -235,6 +278,8 @@ function Result({ result, profile, onRetry, onMenu }) {
         <strong>{profile.successes || 0}</strong>
         <span>最高评分</span>
         <strong>{profile.bestScore || 0}</strong>
+        <span>累计价值</span>
+        <strong>{profile.totalValue || 0}</strong>
       </div>
       <div className="g3-result-actions">
         <button type="button" onClick={onRetry}>再次进入 <Arrow /></button>
@@ -252,6 +297,7 @@ function Greyline3D() {
   const [result, setResult] = useState(null)
   const [paused, setPaused] = useState(false)
   const [locked, setLocked] = useState(false)
+  const [loadout, setLoadout] = useState('silent')
   const [profile, setProfile] = useState(() => loadProfile())
 
   const destroyGame = () => {
@@ -273,17 +319,20 @@ function Greyline3D() {
           runs: (current.runs || 0) + 1,
           successes: (current.successes || 0) + (runResult.type === 'success' ? 1 : 0),
           bestScore: Math.max(current.bestScore || 0, runResult.score || 0),
+          totalValue:
+            (current.totalValue || 0) +
+            (runResult.type === 'success' ? runResult.lootValue || 0 : 0),
         }
         saveProfile(nextProfile)
         setProfile(nextProfile)
         setResult(runResult)
         setScreen('result')
       },
-    })
+    }, { loadout })
     gameRef.current = game
     if (import.meta.env.DEV) window.__GREYLINE3D_GAME__ = game
     window.setTimeout(() => game.requestLock(), 120)
-  }, [screen])
+  }, [screen, loadout])
 
   const start = () => {
     destroyGame()
@@ -311,7 +360,14 @@ function Greyline3D() {
 
   return (
     <div className="g3-page">
-      {screen === 'menu' && <Menu onStart={start} profile={profile} />}
+      {screen === 'menu' && (
+        <Menu
+          onStart={start}
+          profile={profile}
+          loadout={loadout}
+          setLoadout={setLoadout}
+        />
+      )}
 
       {screen === 'playing' && (
         <div className="g3-game">
