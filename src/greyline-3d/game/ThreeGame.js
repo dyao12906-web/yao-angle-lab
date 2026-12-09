@@ -1106,7 +1106,7 @@ export class ThreeGame {
 
       if (guard.state === 'chase') {
         target = guard.lastSeen || this.camera.position
-        speed = 3.9
+        speed = 3.45
         if (guard.unseenTime > 1.7) {
           guard.state = 'investigate'
           guard.investigateTarget = guard.lastSeen
@@ -1122,7 +1122,7 @@ export class ThreeGame {
         }
       } else if (guard.state === 'investigate') {
         target = guard.investigateTarget
-        speed = 2.8
+        speed = 2.45
         if (!target) {
           guard.state = 'search'
           guard.searchTime = 1.8
@@ -1144,7 +1144,7 @@ export class ThreeGame {
         }
       } else {
         target = guard.route[guard.patrolIndex]
-        speed = 1.55
+        speed = 1.45
         if (guard.suspicion > 0.24 && guard.lastSeen) {
           guard.state = 'investigate'
           guard.investigateTarget = guard.lastSeen
