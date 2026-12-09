@@ -635,9 +635,18 @@ export class ThreeGame {
     const crouching = Boolean(this.keys.KeyC)
     this.crouching = crouching
 
-    const movement = new THREE.Vector3(moveRight, 0, -moveForward)
+    const cameraForward = new THREE.Vector3()
+    this.camera.getWorldDirection(cameraForward)
+    cameraForward.y = 0
+    cameraForward.normalize()
+    const cameraRight = new THREE.Vector3()
+      .crossVectors(cameraForward, up)
+      .normalize()
+    const movement = new THREE.Vector3()
+      .addScaledVector(cameraForward, moveForward)
+      .addScaledVector(cameraRight, moveRight)
     if (movement.lengthSq() > 0) {
-      movement.normalize().applyEuler(new THREE.Euler(0, this.getYaw(), 0))
+      movement.normalize()
       const sprinting = Boolean(this.keys.ShiftLeft) && !crouching
       const speed = crouching ? 1.55 : sprinting ? 5.25 : 3.2
       const candidateX = this.camera.position.x + movement.x * speed * delta
@@ -679,12 +688,6 @@ export class ThreeGame {
     this.camera.getWorldDirection(direction)
     this.flashlight.position.copy(this.camera.position)
     this.flashlightTarget.position.copy(this.camera.position).addScaledVector(direction, 12)
-  }
-
-  getYaw() {
-    const direction = new THREE.Vector3()
-    this.camera.getWorldDirection(direction)
-    return Math.atan2(direction.x, -direction.z)
   }
 
   collides(x, z) {

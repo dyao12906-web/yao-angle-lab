@@ -272,6 +272,7 @@ function Greyline3D() {
       },
     })
     gameRef.current = game
+    if (import.meta.env.DEV) window.__GREYLINE3D_GAME__ = game
     window.setTimeout(() => game.requestLock(), 120)
   }, [screen])
 
