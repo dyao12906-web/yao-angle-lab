@@ -66,6 +66,7 @@ export default defineConfig({
         angleLab: resolve(projectRoot, 'angle-lab/index.html'),
         memoryInn: resolve(projectRoot, 'memory-inn/index.html'),
         greyline: resolve(projectRoot, 'greyline/index.html'),
+        greyline3d: resolve(projectRoot, 'greyline-3d/index.html'),
       },
     },
   },

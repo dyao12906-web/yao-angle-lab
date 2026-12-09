@@ -400,22 +400,22 @@ function Project() {
           </div>
         </div>
 
-        <a className="next-build reveal" href="/greyline/">
+        <a className="next-build reveal" href="/greyline-3d/">
           <div className="next-build-index">
             <span>BUILD / 02</span>
             <span>PLAYABLE PROTOTYPE</span>
           </div>
           <div className="next-build-copy">
-            <p>TOP-DOWN STEALTH EXTRACTION</p>
+            <p>FIRST-PERSON STEALTH EXTRACTION</p>
             <h3>
               灰线
-              <em>Greyline Prototype</em>
+              <em>First Contact 3D</em>
             </h3>
           </div>
           <div className="next-build-description">
             <p>
-              潜入封控旅馆，搜刮数据核心，利用声音和视线躲避巡逻守卫，
-              在警戒升级前决定何时撤离。
+              进入 3D 封控旅馆，在黑暗里借手电搜刮数据核心，听见脚步后决定躲藏、
+              绕行还是立刻撤离。
             </p>
             <span>
               进入灰线
