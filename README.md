@@ -72,3 +72,5 @@ Angle Lab 第一阶段的 20 条案例评测摘要见 `docs/angle-lab-evaluation
 Memory Inn 是第二个独立项目，访问开发服务器中的 `/memory-inn/` 即可体验。项目说明见 `memory-inn/README.md`。
 
 灰线 GREYLINE 是当前主推的第二个项目，访问 `/greyline/` 即可进行俯视角潜行撤离原型。项目说明见 `greyline/README.md`。
+
+第一人称 3D 版本位于 `/greyline-3d/`，项目说明见 `greyline-3d/README.md`。
