@@ -45,124 +45,6 @@ function Panel({ eyebrow, title, onClose, children, wide = false }) {
   )
 }
 
-function PlotPanel({ plot, state, onSelectSeed, onPlant, onWater, onHarvest }) {
-  const crop = plot.crop ? crops[plot.crop] : null
-  const mature = crop && plot.stage >= crop.days
-
-  if (!crop) {
-    return (
-      <div className="plot-context">
-        <div className="plot-context-status">
-          <span className="soil-swatch" />
-          <div>
-            <strong>这块地空着</strong>
-            <p>选择一种种子播种。播种和浇水各消耗 1 点精力。</p>
-          </div>
-        </div>
-        <div className="seed-picker">
-          {Object.values(crops).map((item) => {
-            const count = state.seeds[item.id] || 0
-            return (
-              <button
-                type="button"
-                className={state.selectedCrop === item.id ? 'is-selected' : ''}
-                disabled={count <= 0}
-                onClick={() => onSelectSeed(item.id)}
-                key={item.id}
-                style={{ '--seed-color': item.color }}
-              >
-                <span>{item.sigil}</span>
-                <div>
-                  <strong>{item.name}</strong>
-                  <small>
-                    {item.property} · {item.days} 日 · 余 {count}
-                  </small>
-                </div>
-              </button>
-            )
-          })}
-        </div>
-        <button
-          type="button"
-          className="world-primary"
-          disabled={!state.seeds[state.selectedCrop] || state.energy <= 0}
-          onClick={onPlant}
-        >
-          <span>
-            种下{crops[state.selectedCrop].name}
-            <small>
-              {state.energy <= 0
-                ? '今日精力已用尽'
-                : `剩余 ${state.seeds[state.selectedCrop]} 份种子 · 精力 -1`}
-            </small>
-          </span>
-          <b>播种</b>
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <div className="plot-context">
-      <div
-        className={`crop-focus ${mature ? 'is-mature' : ''}`}
-        style={{ '--crop-color': crop.color, '--crop-accent': crop.accent }}
-      >
-        <span className="crop-focus-sigil">{crop.sigil}</span>
-        <div>
-          <span>药圃状态</span>
-          <strong>{crop.name}</strong>
-          <p>
-            {mature
-              ? '已经成熟，可以采收入篓。'
-              : plot.watered
-                ? '今天已经浇过水，明早会继续生长。'
-                : '土壤偏干，需要浇水后才会在明早生长。'}
-          </p>
-        </div>
-        <b>{mature ? '成熟' : `${plot.stage}/${crop.days} 日`}</b>
-      </div>
-
-      {mature ? (
-        <button
-          type="button"
-          className="world-primary is-harvest"
-          disabled={state.energy <= 0}
-          onClick={onHarvest}
-        >
-          <span>
-            采下这株{crop.name}
-            <small>
-              {state.energy <= 0 ? '今日精力已用尽' : '收入药篓 · 精力 -1'}
-            </small>
-          </span>
-          <b>采收</b>
-        </button>
-      ) : plot.watered ? (
-        <div className="world-disabled-note">
-          <strong>今日已浇水</strong>
-          <span>不能再浇第二次，也不能跳过今晚。回屋休息后它会继续生长。</span>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className="world-primary"
-          disabled={state.energy <= 0}
-          onClick={onWater}
-        >
-          <span>
-            给{crop.name}浇水
-            <small>
-              {state.energy <= 0 ? '今日精力已用尽' : '明早生长一阶段 · 精力 -1'}
-            </small>
-          </span>
-          <b>浇水</b>
-        </button>
-      )}
-    </div>
-  )
-}
-
 function PatientPanel({ patient, state, onResolve }) {
   if (!patient) {
     return (
@@ -262,7 +144,6 @@ export default function HerbWorldGame() {
   const latestStateRef = useRef(state)
   const [nearby, setNearby] = useState(null)
   const [panel, setPanel] = useState(null)
-  const [selectedPlotId, setSelectedPlotId] = useState(null)
   const [toast, setToast] = useState('')
 
   latestStateRef.current = state
@@ -281,8 +162,6 @@ export default function HerbWorldGame() {
     (patient) => !state.completedCases[patient.id],
   ).length
   const completedCount = Object.keys(state.completedCases).length
-  const selectedPlot =
-    selectedPlotId === null ? null : state.plots[selectedPlotId]
 
   const closePanel = () => setPanel(null)
 
@@ -304,8 +183,17 @@ export default function HerbWorldGame() {
     interactionRef.current = (target) => {
       if (!target) return
       if (target.type === 'plot') {
-        setSelectedPlotId(target.id)
-        setPanel('plot')
+        const current = latestStateRef.current
+        const plot = current.plots.find((item) => item.id === target.id)
+        if (!plot) return
+        const crop = plot.crop ? crops[plot.crop] : null
+        if (!crop) {
+          actOnPlot(target.id, 'plant')
+        } else if (plot.stage >= crop.days) {
+          actOnPlot(target.id, 'harvest')
+        } else {
+          actOnPlot(target.id, 'water')
+        }
         return
       }
       if (target.type === 'npc') {
@@ -360,7 +248,7 @@ export default function HerbWorldGame() {
     gameRef.current = game
     game.canvas?.setAttribute(
       'aria-label',
-      '草木江湖俯视地图。使用 WASD 或方向键移动，靠近目标后按 E 互动。',
+      '草木江湖俯视地图。使用 WASD 或方向键移动，靠近药圃后按 E 或点击地块自动操作。',
     )
 
     return () => {
@@ -389,10 +277,9 @@ export default function HerbWorldGame() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [panel])
 
-  const actOnPlot = (action) => {
-    if (selectedPlotId === null) return
+  const actOnPlot = (plotId, action) => {
     setState((current) => {
-      const plot = current.plots.find((item) => item.id === selectedPlotId)
+      const plot = current.plots.find((item) => item.id === plotId)
       if (!plot) return current
       const crop = plot.crop ? crops[plot.crop] : null
       if (current.energy <= 0 || current.ended) {
@@ -418,13 +305,13 @@ export default function HerbWorldGame() {
             [nextCrop.id]: current.seeds[nextCrop.id] - 1,
           },
           plots: current.plots.map((item) =>
-            item.id === selectedPlotId
+            item.id === plotId
               ? { ...item, crop: nextCrop.id, stage: 0, watered: false }
               : item,
           ),
         }
-        notify(`在第 ${selectedPlotId + 1} 号药圃种下${nextCrop.name}。`)
-        return pushLog(next, `你在第 ${selectedPlotId + 1} 号药圃种下${nextCrop.name}。`)
+        notify(`在第 ${plotId + 1} 号药圃种下${nextCrop.name}。`)
+        return pushLog(next, `你在第 ${plotId + 1} 号药圃种下${nextCrop.name}。`)
       }
 
       if (action === 'water') {
@@ -444,7 +331,7 @@ export default function HerbWorldGame() {
           ...current,
           energy: current.energy - 1,
           plots: current.plots.map((item) =>
-            item.id === selectedPlotId ? { ...item, watered: true } : item,
+            item.id === plotId ? { ...item, watered: true } : item,
           ),
         }
         notify(`给${crop.name}浇了水，明早会继续生长。`)
@@ -464,7 +351,7 @@ export default function HerbWorldGame() {
             [crop.id]: (current.herbs[crop.id] || 0) + 1,
           },
           plots: current.plots.map((item) =>
-            item.id === selectedPlotId
+            item.id === plotId
               ? { ...item, crop: null, stage: 0, watered: false }
               : item,
           ),
@@ -535,7 +422,6 @@ export default function HerbWorldGame() {
     clearGame()
     const fresh = createInitialState()
     setState(fresh)
-    setSelectedPlotId(null)
     setPanel(null)
     setNearby(null)
     sceneRef.current?.setWorldState(fresh)
@@ -634,7 +520,7 @@ export default function HerbWorldGame() {
 
       <div className="world-controls">
         <span><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</span>
-        <span><kbd>E</kbd> 互动</span>
+        <span><kbd>E</kbd> / 点击地块 自动操作</span>
         <span><kbd>Esc</kbd> 关闭</span>
       </div>
 
@@ -653,29 +539,6 @@ export default function HerbWorldGame() {
       </div>
 
       {toast && <div className="world-toast" role="status">{toast}</div>}
-
-      {panel === 'plot' && selectedPlot && (
-        <Panel
-          eyebrow={`第 ${selectedPlot.id + 1} 号药圃`}
-          title={
-            selectedPlot.crop
-              ? crops[selectedPlot.crop].name
-              : '一块等待播种的土地'
-          }
-          onClose={closePanel}
-        >
-          <PlotPanel
-            plot={selectedPlot}
-            state={state}
-            onSelectSeed={(cropId) =>
-              setState((current) => ({ ...current, selectedCrop: cropId }))
-            }
-            onPlant={() => actOnPlot('plant')}
-            onWater={() => actOnPlot('water')}
-            onHarvest={() => actOnPlot('harvest')}
-          />
-        </Panel>
-      )}
 
       {panel === 'patient' && (
         <Panel

@@ -10,11 +10,123 @@ const PLOT_Y = 505
 const PLOT_GAP_X = 121
 const PLOT_GAP_Y = 122
 
-function createTexture(scene, key, width, height, draw) {
-  const graphics = scene.make.graphics({ x: 0, y: 0, add: false })
-  draw(graphics)
-  graphics.generateTexture(key, width, height)
-  graphics.destroy()
+function createCharacterFigure(scene, palette) {
+  const root = scene.add.container(0, 0)
+  const shadow = scene.add.ellipse(0, 35, 53, 16, 0x26372a, 0.25)
+  const body = scene.add.container(0, 0)
+
+  const makeLeg = (x) => {
+    const leg = scene.add.container(x, 18)
+    const trouser = scene.add.rectangle(0, 0, 9, 23, palette.trousers).setOrigin(0.5, 0)
+    const boot = scene.add.ellipse(0, 23, 15, 8, palette.boots)
+    leg.add([trouser, boot])
+    return leg
+  }
+  const leftLeg = makeLeg(-8)
+  const rightLeg = makeLeg(8)
+
+  const makeArm = (x) => {
+    const arm = scene.add.container(x, -7)
+    const sleeve = scene.add.rectangle(0, 0, 10, 21, palette.robeDark).setOrigin(0.5, 0)
+    const cuff = scene.add.rectangle(0, 17, 11, 6, palette.accent)
+    const hand = scene.add.circle(0, 23, 4, palette.skin)
+    arm.add([sleeve, cuff, hand])
+    return arm
+  }
+  const leftArm = makeArm(-16)
+  const rightArm = makeArm(16)
+
+  const robe = scene.add.graphics()
+  robe.fillStyle(palette.robeDark)
+  robe.fillTriangle(-23, 29, 23, 29, 0, -3)
+  robe.fillRoundedRect(-17, -16, 34, 40, 12)
+  robe.lineStyle(1.5, palette.outline, 0.72)
+  robe.strokeRoundedRect(-17, -16, 34, 40, 12)
+  robe.fillStyle(palette.robe)
+  robe.fillTriangle(-18, 26, 18, 26, 0, 1)
+  robe.fillRoundedRect(-14, -14, 28, 32, 10)
+  robe.lineStyle(1.2, palette.robeLight, 0.7)
+  robe.lineBetween(0, -10, 0, 21)
+  robe.lineBetween(-13, 18, 13, 18)
+
+  const sash = scene.add.rectangle(0, 5, 31, 7, palette.sash)
+  const sashTail = scene.add.rectangle(10, 13, 5, 16, palette.sash).setOrigin(0.5, 0)
+  sashTail.setRotation(-0.15)
+  const collar = scene.add.graphics()
+  collar.fillStyle(palette.collar)
+  collar.fillTriangle(-13, -15, 0, 4, 0, -15)
+  collar.fillTriangle(13, -15, 0, 4, 0, -15)
+
+  const satchel = scene.add.container(-19, 8)
+  const strap = scene.add.rectangle(5, -10, 4, 28, palette.strap)
+  strap.setRotation(-0.55)
+  const pouch = scene.add.rectangle(0, 6, 14, 16, palette.satchel)
+  pouch.setStrokeStyle(1.2, palette.outline, 0.45)
+  const pouchFlap = scene.add.rectangle(0, 1, 14, 6, palette.pouchFlap)
+  satchel.add([strap, pouch, pouchFlap])
+  satchel.setRotation(-0.08)
+
+  const head = scene.add.container(0, -32)
+  const neck = scene.add.rectangle(0, 18, 9, 8, palette.skin)
+  const hairBack = scene.add.circle(0, -1, 17, palette.hair)
+  const leftEar = scene.add.circle(-12, 1, 4, palette.skin)
+  const rightEar = scene.add.circle(12, 1, 4, palette.skin)
+  const face = scene.add.ellipse(0, 1, 23, 25, palette.skin)
+  const hairTop = scene.add.arc(0, -3, 17, 180, 360, false, palette.hair)
+  const fringe = scene.add.graphics()
+  fringe.fillStyle(palette.hair)
+  fringe.fillTriangle(-13, -5, -2, -11, -5, 4)
+  fringe.fillTriangle(-2, -11, 12, -5, 4, 1)
+  fringe.fillTriangle(7, -7, 14, 3, 10, -13)
+  const bun = scene.add.circle(0, -18, 7, palette.hair)
+  const bunBand = scene.add.ellipse(0, -18, 11, 4, palette.accent)
+  const hairPin = scene.add.rectangle(9, -18, 14, 2.5, palette.hairPin)
+  hairPin.setRotation(-0.28)
+  const leftEye = scene.add.circle(-5, 0, 1.4, palette.eye)
+  const rightEye = scene.add.circle(5, 0, 1.4, palette.eye)
+  const browLeft = scene.add.rectangle(-5, -5, 5, 1.2, palette.hair).setRotation(0.08)
+  const browRight = scene.add.rectangle(5, -5, 5, 1.2, palette.hair).setRotation(-0.08)
+  const mouth = scene.add.rectangle(0, 8, 4, 1, palette.mouth)
+  head.add([
+    neck,
+    hairBack,
+    leftEar,
+    rightEar,
+    face,
+    hairTop,
+    fringe,
+    bun,
+    bunBand,
+    hairPin,
+    leftEye,
+    rightEye,
+    browLeft,
+    browRight,
+    mouth,
+  ])
+
+  const tassel = scene.add.container(17, 13)
+  const cord = scene.add.rectangle(0, -4, 1.5, 10, palette.accent)
+  const knot = scene.add.circle(0, 1, 3, palette.accent)
+  const thread1 = scene.add.rectangle(-2, 8, 1.5, 10, palette.accent).setRotation(0.18)
+  const thread2 = scene.add.rectangle(2, 8, 1.5, 10, palette.accent).setRotation(-0.18)
+  tassel.add([cord, knot, thread1, thread2])
+
+  body.add([
+    leftLeg,
+    rightLeg,
+    leftArm,
+    rightArm,
+    robe,
+    sashTail,
+    sash,
+    collar,
+    satchel,
+    head,
+    tassel,
+  ])
+  root.add([shadow, body])
+  return { root, body, leftLeg, rightLeg, leftArm, rightArm }
 }
 
 export class HerbWorldScene extends Phaser.Scene {
@@ -189,17 +301,36 @@ export class HerbWorldScene extends Phaser.Scene {
           fontSize: '12px',
           color: '#fff1bb',
         }).setOrigin(0.5)
-        this.plotViews.push({ id, x, y, soil, plant, name, stateText })
+        const view = { id, x, y, soil, plant, name, stateText }
+        this.plotViews.push(view)
+        soil.setInteractive({ useHandCursor: true })
+        soil.on('pointerdown', () => this.activatePlot(id))
       }
     }
   }
 
   createNpc() {
     this.npc = this.add.container(1265, 690)
-    const shadow = this.add.ellipse(0, 33, 48, 17, 0x354330, 0.25)
-    const body = this.add.ellipse(0, 10, 36, 63, 0x8f4b38)
-    const head = this.add.circle(0, -30, 17, 0xd2ac83)
-    const hair = this.add.arc(0, -35, 18, 180, 360, false, 0x2b2721)
+    const traveler = createCharacterFigure(this, {
+      robe: 0x9a5745,
+      robeDark: 0x6f392f,
+      robeLight: 0xb86d56,
+      accent: 0xd8bb78,
+      collar: 0xd8c9a5,
+      sash: 0x563a2d,
+      trousers: 0x35453b,
+      boots: 0x2b3029,
+      skin: 0xd7ae83,
+      hair: 0x272622,
+      hairPin: 0xc89d61,
+      eye: 0x2b3029,
+      mouth: 0x7b4f45,
+      outline: 0x2e332b,
+      strap: 0x5a4536,
+      satchel: 0x8b6845,
+      pouchFlap: 0x5d4734,
+    })
+    traveler.root.setScale(0.94)
     this.npcLabel = this.add.text(0, -67, '顾', {
       fontFamily: 'DM Mono, monospace',
       fontSize: '10px',
@@ -207,30 +338,83 @@ export class HerbWorldScene extends Phaser.Scene {
       backgroundColor: '#9d4833',
       padding: { x: 7, y: 5 },
     }).setOrigin(0.5)
-    this.npc.add([shadow, body, head, hair, this.npcLabel])
+    this.npc.add([traveler.root, this.npcLabel])
   }
 
   createPlayer() {
-    createTexture(this, 'herb-player', 54, 72, (graphics) => {
-      graphics.fillStyle(0x2d4233)
-      graphics.fillCircle(27, 20, 14)
-      graphics.fillStyle(0xd4b390)
-      graphics.fillCircle(27, 18, 11)
-      graphics.fillStyle(0x23382b)
-      graphics.fillTriangle(27, 61, 8, 38, 46, 38)
-      graphics.fillStyle(0xe4ddca)
-      graphics.fillRect(22, 30, 10, 23)
+    const character = createCharacterFigure(this, {
+      robe: 0x3e6752,
+      robeDark: 0x284738,
+      robeLight: 0x63846f,
+      accent: 0xcdb77f,
+      collar: 0xe6dfc9,
+      sash: 0x76543c,
+      trousers: 0x243e35,
+      boots: 0x28312c,
+      skin: 0xd7b18c,
+      hair: 0x242823,
+      hairPin: 0xc7a66d,
+      eye: 0x27302a,
+      mouth: 0x825a4c,
+      outline: 0x1f3028,
+      strap: 0x5f4938,
+      satchel: 0x8a6949,
+      pouchFlap: 0x5c4634,
     })
+    this.playerVisual = character.root.setPosition(800, 870).setDepth(20)
+    this.playerParts = character
+    this.playerFacing = 1
 
-    this.player = this.physics.add.sprite(800, 870, 'herb-player')
-    this.player.setCollideWorldBounds(true)
-    this.player.body.setSize(28, 28)
-    this.player.body.setOffset(13, 33)
-    this.player.setDepth(20)
-    this.playerShadow = this.add.ellipse(800, 908, 34, 14, 0x273326, 0.23).setDepth(19)
+    this.player = this.add.rectangle(800, 870, 24, 22, 0x000000, 0)
+    this.physics.add.existing(this.player)
+    this.player.body.setCollideWorldBounds(true)
+    this.player.body.setSize(24, 22)
 
     this.physics.add.collider(this.player, this.houseCollider)
     this.physics.add.collider(this.player, this.decorColliders)
+  }
+
+  getPlotTarget(view) {
+    const plot = this.worldState?.plots.find((item) => item.id === view.id)
+    const crop = plot?.crop ? crops[plot.crop] : null
+    if (!crop) {
+      return {
+        type: 'plot',
+        id: view.id,
+        x: view.x,
+        y: view.y,
+        label: `播种${crops[this.worldState?.selectedCrop || 'dew'].name}`,
+      }
+    }
+    if (plot.stage >= crop.days) {
+      return {
+        type: 'plot',
+        id: view.id,
+        x: view.x,
+        y: view.y,
+        label: `采收${crop.name}`,
+      }
+    }
+    return {
+      type: 'plot',
+      id: view.id,
+      x: view.x,
+      y: view.y,
+      label: plot.watered ? `${crop.name}今日已浇水` : `给${crop.name}浇水`,
+    }
+  }
+
+  activatePlot(id) {
+    if (this.modalOpen || !this.player) return
+    const view = this.plotViews.find((item) => item.id === id)
+    if (!view) return
+    const distance = Phaser.Math.Distance.Between(
+      this.player.x,
+      this.player.y,
+      view.x,
+      view.y,
+    )
+    if (distance <= 140) this.callbacks.onInteract?.(this.getPlotTarget(view))
   }
 
   setupInput() {
@@ -291,6 +475,11 @@ export class HerbWorldScene extends Phaser.Scene {
     )
     this.npc?.setVisible(Boolean(patient))
     if (patient) this.npcLabel?.setText(patient.portrait)
+
+    if (this.player) {
+      this.nearbyKey = ''
+      this.updateNearby()
+    }
   }
 
   setModalOpen(open) {
@@ -316,28 +505,34 @@ export class HerbWorldScene extends Phaser.Scene {
       vector.normalize()
       this.player.body.setVelocity(vector.x * speed, vector.y * speed)
       if (Math.abs(vector.x) > Math.abs(vector.y)) {
-        this.player.setFlipX(vector.x < 0)
+        this.playerFacing = vector.x < 0 ? -1 : 1
       }
-      this.player.setAngle(Math.sin(this.time.now * 0.015) * 1.2)
+      const phase = this.time.now * 0.014
+      const stride = Math.sin(phase)
+      this.playerParts.body.y = -Math.abs(stride) * 1.4
+      this.playerParts.leftLeg.rotation = stride * 0.16
+      this.playerParts.rightLeg.rotation = -stride * 0.16
+      this.playerParts.leftArm.rotation = -stride * 0.12
+      this.playerParts.rightArm.rotation = stride * 0.12
     } else {
       this.player.body.setVelocity(0, 0)
-      this.player.setAngle(0)
+      this.playerParts.body.y = Math.sin(this.time.now * 0.0024) * 0.7
+      this.playerParts.leftLeg.rotation *= 0.78
+      this.playerParts.rightLeg.rotation *= 0.78
+      this.playerParts.leftArm.rotation *= 0.78
+      this.playerParts.rightArm.rotation *= 0.78
     }
 
-    this.playerShadow.setPosition(this.player.x, this.player.y + 38)
+    this.playerVisual.setPosition(this.player.x, this.player.y)
+    this.playerVisual.setScale(this.playerFacing, 1)
+    this.playerVisual.setDepth(20 + this.player.y * 0.001)
     this.updateNearby()
   }
 
   updateNearby() {
     const candidates = []
     for (const view of this.plotViews) {
-      candidates.push({
-        type: 'plot',
-        id: view.id,
-        x: view.x,
-        y: view.y,
-        label: '查看药圃',
-      })
+      candidates.push(this.getPlotTarget(view))
     }
     if (this.npc?.visible) {
       candidates.push({

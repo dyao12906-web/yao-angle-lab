@@ -392,7 +392,7 @@ kbd {
 .world-nearby {
   position: absolute;
   z-index: 16;
-  bottom: 25px;
+  bottom: 112px;
   left: 50%;
   display: flex;
   align-items: center;
