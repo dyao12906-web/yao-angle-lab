@@ -268,6 +268,7 @@ export default function HerbWorldGame() {
   latestStateRef.current = state
 
   const weather = weathers[state.weatherIndex]
+  const homeHref = import.meta.env.BASE_URL || '/'
   const availablePatients = useMemo(
     () => patients.filter((patient) => patient.day <= state.day),
     [state.day],
@@ -554,7 +555,7 @@ export default function HerbWorldGame() {
       <div className="world-stage" ref={mountRef} />
 
       <header className="world-topbar">
-        <a className="world-brand" href="/" aria-label="返回个人网站">
+        <a className="world-brand" href={homeHref} aria-label="返回个人网站">
           <span>草</span>
           <div>
             <strong>草木江湖</strong>
@@ -747,7 +748,7 @@ export default function HerbWorldGame() {
               <span><small>评分</small><strong>{state.finalScore}</strong></span>
             </div>
             <div className="world-ending-actions">
-              <a href="/">返回作品集</a>
+              <a href={homeHref}>返回作品集</a>
               <button type="button" onClick={restart}>再开一炉</button>
             </div>
           </div>
