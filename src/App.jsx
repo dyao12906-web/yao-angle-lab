@@ -400,30 +400,30 @@ function Project() {
           </div>
         </div>
 
-        <a className="next-build reveal" href="/greyline-3d/">
+        <a className="next-build reveal" href="/herb-jianghu/">
           <div className="next-build-index">
             <span>BUILD / 02</span>
-            <span>PLAYABLE PROTOTYPE</span>
+            <span>COZY WUXIA PROTOTYPE</span>
           </div>
           <div className="next-build-copy">
-            <p>FIRST-PERSON STEALTH EXTRACTION</p>
+            <p>HERBAL GARDEN × JIANGHU STORIES</p>
             <h3>
-              灰线
-              <em>First Contact 3D</em>
+              草木江湖
+              <em>Herb & Blade</em>
             </h3>
           </div>
           <div className="next-build-description">
             <p>
-              进入 3D 封控旅馆，在黑暗里借手电搜刮数据核心，听见脚步后决定躲藏、
-              绕行还是立刻撤离。
+              经营山中药庐，按季节种植草药、完成江湖客的药案，并在银两、
+              人情与秘密之间做出选择。
             </p>
             <span>
-              进入灰线
+              进入药庐
               <ArrowUpRight />
             </span>
           </div>
           <div className="next-build-preview">
-            <img src="/greyline-preview.png" alt="灰线潜行撤离游戏任务简报界面" />
+            <img src="/herb-jianghu-preview.png" alt="草木江湖草药种植与江湖药案界面" />
             <span>PLAYABLE</span>
           </div>
         </a>

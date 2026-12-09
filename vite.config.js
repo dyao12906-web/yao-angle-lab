@@ -67,6 +67,7 @@ export default defineConfig({
         memoryInn: resolve(projectRoot, 'memory-inn/index.html'),
         greyline: resolve(projectRoot, 'greyline/index.html'),
         greyline3d: resolve(projectRoot, 'greyline-3d/index.html'),
+        herbJianghu: resolve(projectRoot, 'herb-jianghu/index.html'),
       },
     },
   },

@@ -74,3 +74,5 @@ Memory Inn 是第二个独立项目，访问开发服务器中的 `/memory-inn/`
 灰线 GREYLINE 是当前主推的第二个项目，访问 `/greyline/` 即可进行俯视角潜行撤离原型。项目说明见 `greyline/README.md`。
 
 第一人称 3D 版本位于 `/greyline-3d/`，项目说明见 `greyline-3d/README.md`。
+
+草木江湖是当前主推的第二个项目，访问 `/herb-jianghu/` 即可体验草药种植与江湖来客原型。项目说明见 `herb-jianghu/README.md`。

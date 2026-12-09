@@ -11,6 +11,7 @@ dist
 *.png
 !public/angle-lab-preview.png
 !public/greyline-preview.png
+!public/herb-jianghu-preview.png
 .netlify
 outputs/
 workbooks/

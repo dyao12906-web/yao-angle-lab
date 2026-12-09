@@ -1,0 +1,1288 @@
+:root {
+  color: #ded8c9;
+  background: #0b0e0b;
+  font-family: 'Manrope', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --herb-bg: #0b0e0b;
+  --herb-panel: #111611;
+  --herb-panel-light: #161d15;
+  --herb-paper: #e4ddcd;
+  --herb-muted: #92988a;
+  --herb-dim: #596052;
+  --herb-line: rgba(228, 221, 205, 0.14);
+  --herb-line-soft: rgba(228, 221, 205, 0.07);
+  --herb-green: #a9c986;
+  --herb-gold: #d6bc72;
+  --herb-red: #bb583d;
+  --herb-blue: #9ebdc4;
+  --herb-mono: 'DM Mono', 'SFMono-Regular', Consolas, monospace;
+  --herb-width: min(1700px, calc(100vw - 96px));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--herb-bg);
+}
+
+body {
+  overflow-x: hidden;
+}
+
+button,
+a {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border-radius: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+::selection {
+  color: var(--herb-bg);
+  background: var(--herb-green);
+}
+
+.herb-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 14% 28%, rgba(101, 124, 80, 0.07), transparent 25%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    var(--herb-bg);
+  background-size: auto, 92px 100%;
+}
+
+.herb-header {
+  display: grid;
+  width: var(--herb-width);
+  grid-template-columns: 210px minmax(250px, 1fr) auto auto;
+  align-items: center;
+  gap: 32px;
+  margin: 0 auto;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--herb-line);
+}
+
+.herb-brand {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 11px;
+}
+
+.herb-brand > span,
+.herb-seal {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--herb-red);
+  color: var(--herb-red);
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 19px;
+}
+
+.herb-brand div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.herb-brand strong {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.herb-brand small {
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+  letter-spacing: 0.12em;
+}
+
+.herb-day {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.herb-day span,
+.herb-day small,
+.herb-stats span,
+.garden-heading > div > span,
+.garden-goal span,
+.seed-tray > div:first-child span,
+.story-tabs,
+.inventory-heading span,
+.herb-seal + * {
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.herb-day span {
+  color: var(--herb-gold);
+}
+
+.herb-day strong {
+  color: #c5c2b6;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.herb-day small {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.herb-stats {
+  display: flex;
+  gap: 22px;
+}
+
+.herb-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.herb-stats strong {
+  color: var(--herb-paper);
+  font-family: var(--herb-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.herb-restart {
+  padding: 8px 0;
+  border: 0;
+  color: var(--herb-dim);
+  background: transparent;
+  font-family: var(--herb-mono);
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.herb-restart:hover {
+  color: var(--herb-red);
+}
+
+.herb-main {
+  display: grid;
+  width: var(--herb-width);
+  grid-template-columns: minmax(0, 1.58fr) minmax(350px, 0.72fr);
+  align-items: start;
+  gap: 1px;
+  margin: 0 auto;
+  background: var(--herb-line);
+}
+
+.garden-panel,
+.story-panel {
+  background: var(--herb-bg);
+}
+
+.garden-panel {
+  padding: 42px 38px 35px;
+}
+
+.story-panel {
+  min-height: calc(100vh - 74px);
+  padding: 26px 25px;
+  border-left: 1px solid var(--herb-line);
+}
+
+.garden-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.garden-heading h1 {
+  max-width: 740px;
+  margin: 15px 0 0;
+  font-family: 'STSong', 'Songti SC', 'Noto Serif SC', serif;
+  font-size: clamp(38px, 4vw, 63px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.garden-goal {
+  display: flex;
+  max-width: 245px;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 17px;
+  border-left: 1px solid var(--herb-gold);
+}
+
+.garden-goal strong {
+  color: var(--herb-paper);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.garden-goal small {
+  color: var(--herb-dim);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.garden-scene {
+  position: relative;
+  min-height: 570px;
+  margin-top: 38px;
+  overflow: hidden;
+  border: 1px solid var(--herb-line);
+  background:
+    radial-gradient(ellipse at 50% 26%, rgba(211, 192, 139, 0.12), transparent 22%),
+    linear-gradient(180deg, #101610, #0b0e0b 60%);
+}
+
+.garden-scene::before {
+  position: absolute;
+  right: -5%;
+  bottom: 0;
+  left: -5%;
+  height: 36%;
+  opacity: 0.5;
+  background:
+    radial-gradient(ellipse at 20% 90%, #202a1e 0 18%, transparent 19%),
+    radial-gradient(ellipse at 70% 95%, #1b251b 0 22%, transparent 23%);
+  content: '';
+}
+
+.garden-scene::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0.08;
+  background-image:
+    linear-gradient(rgba(228, 221, 205, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(228, 221, 205, 0.3) 1px, transparent 1px);
+  background-size: 48px 48px;
+  content: '';
+  pointer-events: none;
+}
+
+.garden-moon {
+  position: absolute;
+  top: 48px;
+  right: 9%;
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  background: #d5cba9;
+  opacity: 0.13;
+  box-shadow: 0 0 90px rgba(213, 203, 169, 0.3);
+}
+
+.garden-mountains {
+  position: absolute;
+  right: -3%;
+  bottom: 0;
+  left: -5%;
+  height: 46%;
+  background:
+    linear-gradient(145deg, transparent 44%, #172017 45% 64%, transparent 65%) 0 0 / 55% 100%,
+    linear-gradient(215deg, transparent 39%, #121912 40% 70%, transparent 71%) 100% 0 / 52% 100%;
+  opacity: 0.62;
+}
+
+.garden-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 76%;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+  margin: 90px auto 55px;
+  padding: 14px;
+  border: 1px solid rgba(228, 221, 205, 0.1);
+  background: rgba(10, 13, 10, 0.74);
+  backdrop-filter: blur(3px);
+}
+
+.garden-plot {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(166, 174, 148, 0.14);
+  color: var(--herb-muted);
+  background:
+    linear-gradient(135deg, rgba(228, 221, 205, 0.04), transparent 45%),
+    #111611;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.garden-plot:hover {
+  border-color: rgba(169, 201, 134, 0.38);
+  transform: translateY(-2px);
+}
+
+.garden-plot.has-crop {
+  background:
+    radial-gradient(circle at 50% 72%, color-mix(in srgb, var(--crop-color) 11%, transparent), transparent 48%),
+    #101510;
+}
+
+.garden-plot.is-mature {
+  border-color: color-mix(in srgb, var(--crop-color) 50%, transparent);
+}
+
+.garden-plot.can-act {
+  box-shadow: inset 0 0 0 1px rgba(169, 201, 134, 0.18);
+}
+
+.plot-grid-mark {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  height: 2px;
+  opacity: 0.14;
+  background: repeating-linear-gradient(90deg, #b8bca9 0 1px, transparent 1px 5px);
+}
+
+.empty-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: rgba(228, 221, 205, 0.15);
+  font-family: var(--herb-mono);
+  font-size: 19px;
+  transform: translate(-50%, -50%);
+}
+
+.plant {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 45px;
+  transform: translate(-50%, -54%);
+  transition: transform 0.35s ease;
+}
+
+.plant::before {
+  position: absolute;
+  top: 17px;
+  left: 19px;
+  width: 1px;
+  height: 24px;
+  background: var(--crop-accent);
+  content: '';
+}
+
+.plant i {
+  position: absolute;
+  width: 15px;
+  height: 8px;
+  border: 1px solid var(--crop-accent);
+  border-radius: 80% 0 80% 0;
+  background: color-mix(in srgb, var(--crop-color) 22%, transparent);
+}
+
+.plant i:first-child {
+  top: 18px;
+  left: 5px;
+  transform: rotate(20deg);
+}
+
+.plant i:nth-child(2) {
+  top: 11px;
+  right: 4px;
+  transform: rotate(70deg) scaleX(-1);
+}
+
+.plant b {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--crop-color);
+  border-radius: 50%;
+  color: var(--crop-color);
+  background: #101510;
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 9px;
+  font-weight: 400;
+  transform: translateX(-50%);
+}
+
+.plant-stage-1 {
+  transform: translate(-50%, -48%) scale(0.72);
+}
+
+.plant-stage-1 b {
+  opacity: 0.5;
+}
+
+.plot-crop-name,
+.plot-status {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  left: 7px;
+  overflow: hidden;
+  color: #aba994;
+  font-size: 7px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plot-status {
+  top: 7px;
+  right: 7px;
+  bottom: auto;
+  left: auto;
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+}
+
+.is-mature .plot-status {
+  color: var(--crop-color);
+}
+
+.water-drop {
+  position: absolute;
+  bottom: 6px;
+  left: 7px;
+  color: var(--herb-blue);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+}
+
+.plot-action {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--herb-green);
+  border-radius: 50%;
+  color: var(--herb-green);
+  background: rgba(11, 14, 11, 0.86);
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 10px;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s ease;
+}
+
+.garden-plot.can-act:hover .plot-action {
+  opacity: 1;
+}
+
+.garden-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.tool-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.tool-switcher button {
+  display: flex;
+  min-height: 55px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--herb-line);
+  color: var(--herb-muted);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-switcher button strong {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.tool-switcher button small {
+  color: var(--herb-dim);
+  font-size: 7px;
+}
+
+.tool-switcher button.is-active {
+  color: var(--herb-bg);
+  border-color: var(--herb-green);
+  background: var(--herb-green);
+}
+
+.tool-switcher button.is-active small {
+  color: #526246;
+}
+
+.end-day {
+  display: flex;
+  min-width: 190px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 15px;
+  border: 1px solid var(--herb-gold);
+  color: var(--herb-paper);
+  background: rgba(214, 188, 114, 0.03);
+  cursor: pointer;
+}
+
+.end-day span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.end-day small {
+  color: var(--herb-dim);
+  font-size: 7px;
+}
+
+.end-day:hover {
+  color: var(--herb-bg);
+  background: var(--herb-gold);
+}
+
+.end-day:hover small {
+  color: #5c5134;
+}
+
+.seed-tray {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--herb-line);
+}
+
+.seed-tray > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.seed-tray > div:first-child strong {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.seed-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+.seed-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid var(--herb-line);
+  color: var(--herb-muted);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.seed-list button > span {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--seed-color);
+  border-radius: 50%;
+  color: var(--seed-color);
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 9px;
+}
+
+.seed-list button div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.seed-list strong {
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.seed-list small {
+  overflow: hidden;
+  color: var(--herb-dim);
+  font-size: 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seed-list button.is-selected {
+  color: var(--herb-paper);
+  border-color: var(--seed-color);
+  background: color-mix(in srgb, var(--seed-color) 5%, transparent);
+}
+
+.seed-list button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.story-tabs {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--herb-line);
+}
+
+.story-tabs span:first-child {
+  color: var(--herb-gold);
+}
+
+.patient-switcher {
+  display: flex;
+  gap: 6px;
+  margin: 15px 0;
+}
+
+.patient-switcher button {
+  display: flex;
+  min-width: 47px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid var(--herb-line);
+  color: var(--herb-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.patient-switcher button > span {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 16px;
+}
+
+.patient-switcher button small {
+  color: var(--herb-dim);
+  font-size: 7px;
+}
+
+.patient-switcher button.is-active {
+  color: var(--herb-paper);
+  border-color: var(--herb-gold);
+}
+
+.patient-switcher button.is-complete {
+  opacity: 0.5;
+}
+
+.patient-card {
+  padding: 18px;
+  border: 1px solid var(--herb-line);
+  background:
+    linear-gradient(145deg, rgba(214, 188, 114, 0.035), transparent 32%),
+    var(--herb-panel);
+}
+
+.patient-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--herb-line);
+}
+
+.patient-avatar {
+  display: grid;
+  width: 55px;
+  height: 55px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--herb-gold);
+  border-radius: 50%;
+  color: var(--herb-gold);
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 22px;
+}
+
+.patient-head span {
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+}
+
+.patient-head h3 {
+  margin: 5px 0 2px;
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.patient-head p {
+  margin: 0;
+  color: var(--herb-muted);
+  font-size: 8px;
+}
+
+.patient-request {
+  margin: 17px 0;
+  color: #b6b4a8;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.patient-secret {
+  padding: 9px 10px;
+  border-left: 1px solid var(--herb-red);
+  color: #8f8d80;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.patient-secret span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--herb-red);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+}
+
+.recipe-card {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--herb-line);
+}
+
+.recipe-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recipe-heading span {
+  color: var(--herb-gold);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+}
+
+.recipe-heading strong {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.recipe-heading small {
+  color: var(--herb-dim);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.recipe-ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 11px;
+}
+
+.recipe-ingredients span {
+  display: flex;
+  gap: 7px;
+  padding: 6px 7px;
+  border: 1px solid var(--herb-line);
+  color: #817f74;
+  font-size: 8px;
+}
+
+.recipe-ingredients span small {
+  color: var(--herb-dim);
+}
+
+.recipe-ingredients span.is-ready {
+  color: var(--herb-green);
+  border-color: rgba(169, 201, 134, 0.3);
+}
+
+.patient-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 18px;
+}
+
+.patient-choices button {
+  display: flex;
+  min-height: 53px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--herb-line);
+  color: var(--herb-paper);
+  background: transparent;
+  cursor: pointer;
+}
+
+.patient-choices button > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 9px;
+}
+
+.patient-choices button small {
+  color: var(--herb-dim);
+  font-size: 7px;
+}
+
+.patient-choices button:first-child {
+  color: var(--herb-bg);
+  border-color: var(--herb-green);
+  background: var(--herb-green);
+}
+
+.patient-choices button:first-child small {
+  color: #536449;
+}
+
+.patient-choices button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.case-resolved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid rgba(169, 201, 134, 0.22);
+  background: rgba(169, 201, 134, 0.035);
+}
+
+.case-resolved .herb-seal {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-color: var(--herb-green);
+  color: var(--herb-green);
+  font-size: 14px;
+}
+
+.case-resolved div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.case-resolved strong {
+  color: #b7bba9;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.case-resolved div span {
+  color: var(--herb-dim);
+  font-size: 7px;
+}
+
+.patient-empty {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--herb-dim);
+}
+
+.patient-empty p {
+  margin: 0;
+  color: var(--herb-muted);
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 18px;
+}
+
+.patient-empty span {
+  font-size: 8px;
+}
+
+.herb-inventory,
+.herb-journal {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--herb-line);
+}
+
+.inventory-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.inventory-heading strong {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.inventory-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 11px;
+}
+
+.inventory-list div {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--herb-line-soft);
+}
+
+.inventory-list div > span {
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: 12px;
+}
+
+.inventory-list p {
+  margin: 0;
+  color: var(--herb-muted);
+  font-size: 8px;
+}
+
+.inventory-list strong {
+  font-family: var(--herb-mono);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.herb-journal p {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--herb-line-soft);
+  color: #888b7f;
+  font-size: 8px;
+  line-height: 1.65;
+}
+
+.herb-ending {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 40px;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(214, 188, 114, 0.08), transparent 30%),
+    rgba(8, 11, 8, 0.97);
+  backdrop-filter: blur(14px);
+}
+
+.herb-ending::before {
+  position: absolute;
+  width: min(78vw, 1000px);
+  height: min(78vw, 1000px);
+  border: 1px solid rgba(228, 221, 205, 0.04);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 140px rgba(228, 221, 205, 0.01),
+    0 0 0 280px rgba(228, 221, 205, 0.005);
+  content: '';
+}
+
+.herb-ending > span {
+  position: relative;
+  z-index: 2;
+  color: var(--herb-gold);
+  font-family: var(--herb-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.herb-ending .herb-seal {
+  position: relative;
+  z-index: 2;
+  width: 58px;
+  height: 58px;
+  margin-top: 22px;
+  font-size: 26px;
+  transform: rotate(-6deg);
+}
+
+.herb-ending h2 {
+  position: relative;
+  z-index: 2;
+  margin: 18px 0 0;
+  font-family: 'STSong', 'Songti SC', serif;
+  font-size: clamp(55px, 8vw, 110px);
+  font-weight: 400;
+  letter-spacing: -0.08em;
+}
+
+.herb-ending > p {
+  position: relative;
+  z-index: 2;
+  max-width: 590px;
+  margin: 20px 0 0;
+  color: var(--herb-muted);
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.9;
+}
+
+.ending-stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(100%, 620px);
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 40px;
+  border-top: 1px solid var(--herb-line);
+  border-bottom: 1px solid var(--herb-line);
+}
+
+.ending-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 17px;
+  border-right: 1px solid var(--herb-line);
+}
+
+.ending-stats div:last-child {
+  border-right: 0;
+}
+
+.ending-stats span {
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 7px;
+}
+
+.ending-stats strong {
+  font-size: 23px;
+  font-weight: 300;
+}
+
+.herb-ending > button {
+  position: relative;
+  z-index: 2;
+  min-width: 220px;
+  margin-top: 24px;
+  padding: 13px;
+  border: 1px solid var(--herb-green);
+  color: var(--herb-bg);
+  background: var(--herb-green);
+  cursor: pointer;
+}
+
+.herb-footer {
+  display: flex;
+  width: var(--herb-width);
+  justify-content: space-between;
+  margin: 0 auto;
+  padding: 18px 0 24px;
+  border-top: 1px solid var(--herb-line);
+  color: var(--herb-dim);
+  font-family: var(--herb-mono);
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 1200px) {
+  :root {
+    --herb-width: calc(100vw - 56px);
+  }
+
+  .herb-header {
+    grid-template-columns: 185px 1fr auto;
+  }
+
+  .herb-day small {
+    display: none;
+  }
+
+  .herb-restart {
+    display: none;
+  }
+
+  .garden-panel {
+    padding: 34px 27px;
+  }
+
+  .garden-grid {
+    width: 84%;
+  }
+
+  .seed-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --herb-width: calc(100vw - 40px);
+  }
+
+  .herb-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .herb-day {
+    display: none;
+  }
+
+  .herb-stats {
+    justify-self: end;
+  }
+
+  .herb-main {
+    grid-template-columns: 1fr;
+  }
+
+  .story-panel {
+    min-height: auto;
+    border-top: 1px solid var(--herb-line);
+    border-left: 0;
+  }
+
+  .garden-grid {
+    width: 90%;
+  }
+}
+
+@media (max-width: 600px) {
+  .herb-header {
+    gap: 10px;
+  }
+
+  .herb-brand strong {
+    font-size: 13px;
+  }
+
+  .herb-stats {
+    gap: 11px;
+  }
+
+  .garden-panel,
+  .story-panel {
+    padding: 22px 14px;
+  }
+
+  .garden-heading {
+    display: block;
+  }
+
+  .garden-heading h1 {
+    font-size: 37px;
+  }
+
+  .garden-goal {
+    max-width: none;
+    margin-top: 20px;
+  }
+
+  .garden-scene {
+    min-height: 420px;
+    margin-top: 25px;
+  }
+
+  .garden-grid {
+    width: 96%;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 70px;
+    margin-bottom: 35px;
+  }
+
+  .garden-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .end-day {
+    min-height: 54px;
+  }
+
+  .seed-tray {
+    grid-template-columns: 1fr;
+  }
+
+  .seed-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .patient-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ending-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ending-stats div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .ending-stats div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--herb-line);
+  }
+
+  .herb-footer {
+    display: grid;
+    gap: 9px;
+  }
+}
