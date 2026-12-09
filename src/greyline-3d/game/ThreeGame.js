@@ -38,10 +38,10 @@ const wallDefs = [
   { x: 23.75, z: -11, sx: 0.5, sz: 17.5 },
   { x: 23.75, z: 11, sx: 0.5, sz: 17.5 },
 
-  { x: -9, z: -14.5, sx: 0.35, sz: 10 },
-  { x: -9, z: -5.5, sx: 0.35, sz: 7 },
-  { x: 9, z: -14.5, sx: 0.35, sz: 10 },
-  { x: 9, z: -5.5, sx: 0.35, sz: 7 },
+  { x: -9, z: -15, sx: 0.35, sz: 9 },
+  { x: -9, z: -4.5, sx: 0.35, sz: 5 },
+  { x: 9, z: -15, sx: 0.35, sz: 9 },
+  { x: 9, z: -4.5, sx: 0.35, sz: 5 },
   { x: -16.5, z: -9.5, sx: 14.5, sz: 0.35 },
   { x: -20.5, z: -5, sx: 6.5, sz: 0.35 },
   { x: -12.5, z: -5, sx: 6.5, sz: 0.35 },
@@ -49,10 +49,10 @@ const wallDefs = [
   { x: 12.5, z: -5, sx: 6.5, sz: 0.35 },
   { x: 20.5, z: -5, sx: 6.5, sz: 0.35 },
 
-  { x: -9, z: 13, sx: 0.35, sz: 13 },
-  { x: -9, z: 4.5, sx: 0.35, sz: 7 },
-  { x: 9, z: 13, sx: 0.35, sz: 13 },
-  { x: 9, z: 4.5, sx: 0.35, sz: 7 },
+  { x: -9, z: 14, sx: 0.35, sz: 11 },
+  { x: -9, z: 4, sx: 0.35, sz: 4 },
+  { x: 9, z: 14, sx: 0.35, sz: 11 },
+  { x: 9, z: 4, sx: 0.35, sz: 4 },
   { x: -16.5, z: 8, sx: 14.5, sz: 0.35 },
   { x: -20.5, z: 15, sx: 6.5, sz: 0.35 },
   { x: -12.5, z: 15, sx: 6.5, sz: 0.35 },
@@ -185,6 +185,10 @@ export class ThreeGame {
     this.signalTimer = 0
     this.radioTimer = 0
     this.backupSpawned = false
+    this.stunAmmo = 2
+    this.stunCooldown = 0
+    this.weaponKick = 0
+    this.stunFlashUntil = 0
     this.previousAlert = 'QUIET'
     this.audioContext = null
     this.ambientAudio = null
@@ -242,6 +246,7 @@ export class ThreeGame {
 
   buildWorld() {
     this.addLights()
+    this.addWeapon()
     this.addFloor()
     this.addWalls()
     this.addFurniture()
@@ -295,6 +300,47 @@ export class ThreeGame {
       fixture.position.set(x, 3.24, z)
       this.scene.add(fixture)
     }
+  }
+
+  addWeapon() {
+    const weapon = new THREE.Group()
+    weapon.position.set(0.33, -0.29, -0.58)
+    weapon.rotation.set(-0.08, -0.08, -0.04)
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.14, 0.38),
+      new THREE.MeshStandardMaterial({
+        color: 0x2d342c,
+        roughness: 0.45,
+        metalness: 0.7,
+      }),
+    )
+    weapon.add(body)
+    const barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.24, 10),
+      new THREE.MeshStandardMaterial({
+        color: 0x596558,
+        roughness: 0.3,
+        metalness: 0.85,
+      }),
+    )
+    barrel.rotation.x = Math.PI / 2
+    barrel.position.set(0, 0.015, -0.29)
+    weapon.add(barrel)
+    const tip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb36b }),
+    )
+    tip.position.set(0, 0.015, -0.42)
+    weapon.add(tip)
+    const grip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.22, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x151a16, roughness: 0.86 }),
+    )
+    grip.position.set(0, -0.17, 0.02)
+    grip.rotation.x = -0.16
+    weapon.add(grip)
+    this.camera.add(weapon)
+    this.weapon = weapon
   }
 
   addFloor() {
@@ -611,6 +657,7 @@ export class ThreeGame {
       investigate: createTextSprite('INVESTIGATE', '#ffb36b', 0.7),
       search: createTextSprite('SEARCH', '#ffb36b', 0.7),
       chase: createTextSprite('CHASE', '#ff624e', 0.7),
+      stunned: createTextSprite('STUNNED', '#9eccff', 0.7),
     }
     Object.values(stateLabels).forEach((label) => {
       label.position.y = 2.45
@@ -631,6 +678,7 @@ export class ThreeGame {
       lastSeen: null,
       unseenTime: 0,
       searchTime: 0,
+      stunTime: 0,
       stateLabels,
     }
   }
@@ -667,14 +715,77 @@ export class ThreeGame {
     this.onKeyUp = (event) => {
       this.keys[event.code] = false
     }
+    this.onMouseDown = (event) => {
+      if (event.button === 0 && this.controls.isLocked) this.shootStun()
+    }
     this.onResize = () => this.resize()
 
     window.addEventListener('keydown', this.onKeyDown)
     window.addEventListener('keyup', this.onKeyUp)
+    window.addEventListener('mousedown', this.onMouseDown)
     window.addEventListener('resize', this.onResize)
     this.renderer.domElement.addEventListener('click', () => {
       if (!this.paused && !this.finished) this.controls.lock()
     })
+  }
+
+  shootStun() {
+    if (this.paused || this.finished || this.hidden) return
+    if (this.stunCooldown > 0) return
+    if (this.stunAmmo <= 0) {
+      this.addLog('电击器已经没有电量。')
+      this.emitState(true)
+      return
+    }
+
+    this.stunAmmo -= 1
+    this.stunCooldown = 0.8
+    this.weaponKick = 0.12
+    this.hearNoise(this.camera.position.x, this.camera.position.z, 9)
+
+    const direction = new THREE.Vector3()
+    this.camera.getWorldDirection(direction)
+    let target = null
+    let bestAlignment = 0.965
+
+    for (const guard of this.guards) {
+      if (guard.stunTime > 0) continue
+      const targetPosition = guard.group.position.clone().add(new THREE.Vector3(0, 1.1, 0))
+      const toGuard = targetPosition.sub(this.camera.position)
+      const distance = toGuard.length()
+      if (distance > 8) continue
+      const alignment = toGuard.normalize().dot(direction)
+      if (alignment <= bestAlignment) continue
+      if (
+        this.wallRects.some((rect) =>
+          segmentIntersectsRect(
+            this.camera.position.x,
+            this.camera.position.z,
+            guard.group.position.x,
+            guard.group.position.z,
+            rect,
+          ),
+        )
+      ) {
+        continue
+      }
+      target = guard
+      bestAlignment = alignment
+    }
+
+    if (target) {
+      target.stunTime = 8
+      target.state = 'stunned'
+      target.suspicion = 0
+      target.group.rotation.z = 1.15
+      this.playStunShot(true)
+      this.addLog('电击命中，守卫暂时失去行动能力。枪声暴露了你的位置。')
+    } else {
+      this.playStunShot(false)
+      this.addLog('电击落空。枪声惊动了附近守卫。')
+    }
+    this.stunFlashUntil = performance.now() + 140
+    this.emitState(true)
   }
 
   initAudio() {
@@ -747,6 +858,12 @@ export class ThreeGame {
     this.playNoise(0.34, 0.035)
     this.playTone(690, 0.11, 0.035, 'square', 0.06)
     this.playTone(690, 0.11, 0.035, 'square', 0.24)
+  }
+
+  playStunShot(hit) {
+    this.playNoise(0.11, 0.055)
+    this.playTone(hit ? 1240 : 230, 0.2, 0.045, hit ? 'sawtooth' : 'triangle')
+    if (hit) this.playTone(420, 0.32, 0.025, 'square', 0.08)
   }
 
   resize() {
@@ -920,7 +1037,7 @@ export class ThreeGame {
 
   hearNoise(x, z, radius) {
     for (const guard of this.guards) {
-      if (guard.state === 'chase') continue
+      if (guard.state === 'chase' || guard.stunTime > 0) continue
       const distance = Math.hypot(guard.group.position.x - x, guard.group.position.z - z)
       if (distance <= radius) {
         guard.state = 'investigate'
@@ -958,6 +1075,21 @@ export class ThreeGame {
 
   updateGuards(delta) {
     for (const guard of this.guards) {
+      if (guard.stunTime > 0) {
+        guard.stunTime -= delta
+        guard.state = 'stunned'
+        guard.group.rotation.z = 1.15
+        for (const [state, label] of Object.entries(guard.stateLabels)) {
+          label.visible = state === 'stunned'
+        }
+        if (guard.stunTime <= 0) {
+          guard.group.rotation.z = 0
+          guard.state = 'search'
+          guard.searchTime = 1.3
+        }
+        continue
+      }
+
       const visible = this.canSeePlayer(guard)
       if (visible) {
         guard.lastSeen = this.camera.position.clone()
@@ -1073,6 +1205,16 @@ export class ThreeGame {
   }
 
   updateEnvironment(delta) {
+    this.stunCooldown = Math.max(0, this.stunCooldown - delta)
+    this.weaponKick = THREE.MathUtils.lerp(
+      this.weaponKick,
+      0,
+      Math.min(1, delta * 15),
+    )
+    if (this.weapon) {
+      this.weapon.position.z = -0.58 + this.weaponKick
+      this.weapon.rotation.x = -0.08 + this.weaponKick * 0.8
+    }
     for (const core of this.cores) {
       if (core.collected) continue
       core.core.rotation.y += delta * 1.5
@@ -1204,6 +1346,8 @@ export class ThreeGame {
       alert: this.alert,
       flashlight: this.flashlight.visible,
       hidden: this.hidden,
+      stunAmmo: this.stunAmmo,
+      stunFlash: performance.now() < this.stunFlashUntil,
       logs: [...this.logs],
       paused: this.paused,
     }
@@ -1232,8 +1376,10 @@ export class ThreeGame {
     cancelAnimationFrame(this.animationFrame)
     window.removeEventListener('keydown', this.onKeyDown)
     window.removeEventListener('keyup', this.onKeyUp)
+    window.removeEventListener('mousedown', this.onMouseDown)
     window.removeEventListener('resize', this.onResize)
     this.controls.unlock()
+    this.audioContext?.close?.()
     this.renderer.dispose()
     this.renderer.domElement.remove()
     this.scene.traverse((object) => {

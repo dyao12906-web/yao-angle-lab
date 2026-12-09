@@ -26,6 +26,8 @@ const INITIAL_STATE = {
   flashlight: true,
   hidden: false,
   loadout: 'silent',
+  stunAmmo: 2,
+  stunFlash: false,
   logs: ['进入封锁区。尽量别让手电照到守卫。'],
 }
 
@@ -168,6 +170,7 @@ function Menu({ onStart, profile, loadout, setLoadout }) {
         <span>SHIFT 奔跑</span>
         <span>C 蹲伏</span>
         <span>E 搜刮 / 撤离</span>
+        <span>左键 电击</span>
         <span>F 手电</span>
         <span>P 暂停</span>
       </footer>
@@ -201,7 +204,7 @@ function Hud({ state, onPause, onHome }) {
         </button>
       </div>
 
-      <div className="g3-crosshair" aria-hidden="true">
+      <div className={`g3-crosshair ${state.stunFlash ? 'is-firing' : ''}`} aria-hidden="true">
         <span />
       </div>
 
@@ -235,6 +238,7 @@ function Hud({ state, onPause, onHome }) {
       <div className="g3-loadout-chip">
         <span>LOADOUT</span>
         <strong>{LOADOUTS[state.loadout]?.name || LOADOUTS.silent.name}</strong>
+        <span>STUN {state.stunAmmo}/2</span>
       </div>
 
       <div className="g3-interaction">
@@ -247,6 +251,7 @@ function Hud({ state, onPause, onHome }) {
           <span><b>SHIFT</b> 奔跑</span>
           <span><b>C</b> 蹲伏</span>
           <span><b>E</b> 交互</span>
+          <span><b>LMB</b> 电击</span>
         </div>
         <div className="g3-sensors">
           <span>NOISE</span>

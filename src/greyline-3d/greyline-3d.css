@@ -684,6 +684,16 @@ a {
   background: rgba(217, 255, 101, 0.26);
 }
 
+.g3-crosshair.is-firing {
+  border-color: var(--g3-orange);
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+.g3-crosshair.is-firing::after,
+.g3-crosshair.is-firing > span {
+  background: var(--g3-orange);
+}
+
 .g3-hidden-state {
   position: absolute;
   top: 18%;
@@ -757,6 +767,10 @@ a {
   color: var(--g3-lime);
   font-size: 9px;
   font-weight: 400;
+}
+
+.g3-loadout-chip span:last-child {
+  color: var(--g3-orange);
 }
 
 .g3-objective > strong {
