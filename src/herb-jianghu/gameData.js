@@ -167,7 +167,7 @@ export function createInitialState() {
   plots[12] = { id: 12, crop: 'night', stage: 0, watered: false }
 
   return {
-    version: 1,
+    version: 2,
     day: 1,
     weatherIndex: 2,
     energy: 8,
@@ -191,7 +191,7 @@ export function createInitialState() {
 export function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')
-    return saved?.version === 1 ? saved : createInitialState()
+    return saved?.version === 2 ? saved : createInitialState()
   } catch {
     return createInitialState()
   }
