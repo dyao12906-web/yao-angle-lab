@@ -612,6 +612,38 @@ a {
   background: rgba(217, 255, 101, 0.26);
 }
 
+.g3-hidden-state {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 13px 18px;
+  border-top: 1px solid rgba(217, 255, 101, 0.35);
+  border-bottom: 1px solid rgba(217, 255, 101, 0.35);
+  background: rgba(6, 9, 8, 0.42);
+  transform: translateX(-50%);
+}
+
+.g3-hidden-state span {
+  color: var(--g3-lime);
+  font-family: var(--g3-mono);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+}
+
+.g3-hidden-state strong {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.g3-hidden-state small {
+  color: var(--g3-muted);
+  font-size: 8px;
+}
+
 .g3-objective,
 .g3-log {
   position: absolute;

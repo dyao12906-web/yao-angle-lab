@@ -50,6 +50,13 @@ const corePositions = [
   { x: 15, z: 12, room: 'SECURITY' },
 ]
 
+const hidePositions = [
+  { x: -6.9, z: -3.2, label: '档案柜' },
+  { x: 6.9, z: -3.2, label: '设备柜' },
+  { x: -6.9, z: 6.2, label: '储物柜' },
+  { x: 7.2, z: 12.4, label: '保安柜' },
+]
+
 const guardRoutes = [
   [
     new THREE.Vector3(0, 0, -5),
@@ -178,7 +185,10 @@ export class ThreeGame {
     this.wallRects = []
     this.cores = []
     this.exits = []
+    this.hideSpots = []
     this.guards = []
+    this.hidden = false
+    this.hideSpot = null
     this.raycaster = new THREE.Raycaster()
     this.clock = new THREE.Clock()
 
@@ -196,6 +206,7 @@ export class ThreeGame {
     this.addFurniture()
     this.addCores()
     this.addExits()
+    this.addHideSpots()
     this.addGuards()
     this.addLabels()
   }
@@ -458,6 +469,50 @@ export class ThreeGame {
     })
   }
 
+  addHideSpots() {
+    const cabinetMaterial = new THREE.MeshStandardMaterial({
+      color: 0x252d24,
+      roughness: 0.64,
+      metalness: 0.46,
+    })
+    const trimMaterial = new THREE.MeshBasicMaterial({ color: 0x7f9363 })
+
+    this.hideSpots = hidePositions.map((position, index) => {
+      const group = new THREE.Group()
+      group.position.set(position.x, 0, position.z)
+
+      const cabinet = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 2.05, 0.52),
+        cabinetMaterial,
+      )
+      cabinet.position.y = 1.025
+      cabinet.castShadow = true
+      group.add(cabinet)
+
+      const divider = new THREE.Mesh(
+        new THREE.BoxGeometry(0.025, 1.78, 0.015),
+        trimMaterial,
+      )
+      divider.position.set(0, 1.03, 0.27)
+      group.add(divider)
+
+      for (const x of [-0.15, 0.15]) {
+        const handle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8),
+          trimMaterial,
+        )
+        handle.position.set(x, 1.03, 0.3)
+        group.add(handle)
+      }
+
+      const label = createTextSprite(`HIDE 0${index + 1}`, '#9bae87', 0.52)
+      label.position.y = 2.35
+      group.add(label)
+      this.scene.add(group)
+      return { ...position, group }
+    })
+  }
+
   createGuard(index, route) {
     const group = new THREE.Group()
     group.position.copy(route[0])
@@ -496,9 +551,18 @@ export class ThreeGame {
     spotlight.target = target
     group.add(spotlight)
 
-    const stateLabel = createTextSprite('PATROL', '#727c6d', 0.7)
-    stateLabel.position.y = 2.45
-    group.add(stateLabel)
+    const stateLabels = {
+      patrol: createTextSprite('PATROL', '#727c6d', 0.7),
+      investigate: createTextSprite('INVESTIGATE', '#ffb36b', 0.7),
+      search: createTextSprite('SEARCH', '#ffb36b', 0.7),
+      chase: createTextSprite('CHASE', '#ff624e', 0.7),
+    }
+    Object.values(stateLabels).forEach((label) => {
+      label.position.y = 2.45
+      label.visible = false
+      group.add(label)
+    })
+    stateLabels.patrol.visible = true
 
     this.scene.add(group)
     return {
@@ -512,8 +576,7 @@ export class ThreeGame {
       lastSeen: null,
       unseenTime: 0,
       searchTime: 0,
-      stateLabel,
-      labelState: 'PATROL',
+      stateLabels,
     }
   }
 
@@ -630,6 +693,16 @@ export class ThreeGame {
   }
 
   updatePlayer(delta, now) {
+    if (this.hidden) {
+      this.noise = THREE.MathUtils.lerp(this.noise, 0, Math.min(1, delta * 8))
+      this.camera.position.y = THREE.MathUtils.lerp(
+        this.camera.position.y,
+        1.02,
+        Math.min(1, delta * 10),
+      )
+      return
+    }
+
     const moveForward = Number(this.keys.KeyW || 0) - Number(this.keys.KeyS || 0)
     const moveRight = Number(this.keys.KeyD || 0) - Number(this.keys.KeyA || 0)
     const crouching = Boolean(this.keys.KeyC)
@@ -717,6 +790,7 @@ export class ThreeGame {
   }
 
   canSeePlayer(guard) {
+    if (this.hidden) return false
     const dx = this.camera.position.x - guard.group.position.x
     const dz = this.camera.position.z - guard.group.position.z
     const distance = Math.hypot(dx, dz)
@@ -821,19 +895,8 @@ export class ThreeGame {
         }
       }
 
-      const stateColor =
-        guard.state === 'chase'
-          ? '#ff624e'
-          : guard.state === 'investigate' || guard.state === 'search'
-            ? '#ffb36b'
-            : '#737d6e'
-      if (guard.labelState !== guard.state) {
-        guard.stateLabel.material.map.dispose()
-        const replacement = createTextSprite(guard.state.toUpperCase(), stateColor, 0.7)
-        guard.stateLabel.material.map = replacement.material.map
-        guard.stateLabel.material.needsUpdate = true
-        guard.labelState = guard.state
-        replacement.material.dispose()
+      for (const [state, label] of Object.entries(guard.stateLabels)) {
+        label.visible = state === guard.state
       }
     }
 
@@ -861,6 +924,15 @@ export class ThreeGame {
   }
 
   updateInteraction() {
+    if (this.hidden) {
+      this.nearest = {
+        type: 'unhide',
+        text: '离开藏身处',
+      }
+      this.interaction = this.nearest.text
+      return
+    }
+
     let nearest = null
     let nearestDistance = Infinity
     for (const core of this.cores) {
@@ -892,15 +964,42 @@ export class ThreeGame {
         nearestDistance = distance
       }
     }
+    for (const spot of this.hideSpots) {
+      const distance = Math.hypot(
+        spot.x - this.camera.position.x,
+        spot.z - this.camera.position.z,
+      )
+      if (distance < 1.9 && distance < nearestDistance) {
+        nearest = {
+          type: 'hide',
+          spot,
+          text: `躲入${spot.label}`,
+        }
+        nearestDistance = distance
+      }
+    }
     this.nearest = nearest
     this.interaction = nearest?.text || ''
   }
 
   interact() {
     if (this.paused || this.finished || !this.nearest) return
-    if (this.nearest.type === 'core') {
+    if (this.nearest.type === 'unhide') {
+      this.hidden = false
+      this.hideSpot = null
+      this.camera.position.y = 1.64
+      this.addLog('你离开了藏身处。')
+    } else if (this.nearest.type === 'hide') {
+      this.hidden = true
+      this.hideSpot = this.nearest.spot
+      this.camera.position.x = this.nearest.spot.x
+      this.camera.position.z = this.nearest.spot.z
+      this.camera.position.y = 1.02
+      this.flashlight.visible = false
+      this.addLog(`你躲进了${this.nearest.spot.label}。手电已关闭。`)
+    } else if (this.nearest.type === 'core') {
       this.nearest.core.collected = true
-      this.scene.remove(this.nearest.core.group)
+      this.nearest.core.group.visible = false
       this.loot += 1
       this.weight += 1.4
       this.hearNoise(this.nearest.core.x, this.nearest.core.z, 6.5)
@@ -932,6 +1031,7 @@ export class ThreeGame {
       interaction: this.interaction,
       alert: this.alert,
       flashlight: this.flashlight.visible,
+      hidden: this.hidden,
       logs: [...this.logs],
       paused: this.paused,
     }

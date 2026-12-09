@@ -11,6 +11,7 @@ const INITIAL_STATE = {
   interaction: '',
   alert: 'QUIET',
   flashlight: true,
+  hidden: false,
   logs: ['进入封锁区。尽量别让手电照到守卫。'],
 }
 
@@ -167,6 +168,14 @@ function Hud({ state, onPause, onHome }) {
       <div className="g3-crosshair" aria-hidden="true">
         <span />
       </div>
+
+      {state.hidden && (
+        <div className="g3-hidden-state">
+          <span>CONCEALED</span>
+          <strong>你正在藏身</strong>
+          <small>按 E 离开 · 守卫暂时看不见你</small>
+        </div>
+      )}
 
       <aside className="g3-objective">
         <span>OBJECTIVE / 当前目标</span>
