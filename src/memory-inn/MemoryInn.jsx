@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  chapterMeta,
   clearSession,
   createFallbackReply,
   createInitialSession,
+  createSecondNight,
   loadSession,
   memorySummary,
   memoryTitle,
@@ -148,7 +150,7 @@ function WardenPortrait({ speaking = false }) {
   )
 }
 
-function Header({ onHome, apiMode }) {
+function Header({ onHome, apiMode, chapter = 1 }) {
   return (
     <header className="memory-header">
       <a className="memory-brand" href="/">
@@ -159,8 +161,8 @@ function Header({ onHome, apiMode }) {
         </span>
       </a>
       <div className="memory-header-center">
-        <span>AFTER BLACKOUT / DAY 137</span>
-        <span>CHAPTER 01</span>
+        <span>AFTER BLACKOUT / DAY {chapter === 2 ? 138 : 137}</span>
+        <span>CHAPTER 0{chapter}</span>
       </div>
       <div className="memory-header-actions">
         <span className={`memory-api-mode mode-${apiMode}`}>
@@ -176,7 +178,8 @@ function Header({ onHome, apiMode }) {
   )
 }
 
-function SavedMemory({ session, onContinue, onCard, onNew }) {
+function SavedMemory({ session, onContinue, onCard, onNextChapter, onNew }) {
+  const firstNightComplete = session.phase === 'complete' && session.chapter !== 2
   return (
     <div className="saved-memory">
       <div className="saved-memory-head">
@@ -184,7 +187,11 @@ function SavedMemory({ session, onContinue, onCard, onNew }) {
         <span>{new Date(session.updatedAt).toLocaleDateString('zh-CN')}</span>
       </div>
       <p>
-        {NPC_NAME}记住了 {session.facts.length + session.preferences.length + session.promises.length}{' '}
+        {NPC_NAME}记住了{' '}
+        {session.facts.length +
+          session.preferences.length +
+          session.promises.length +
+          (session.clues || []).length}{' '}
         条关于你的信息。
       </p>
       <div className="saved-memory-stats">
@@ -193,7 +200,12 @@ function SavedMemory({ session, onContinue, onCard, onNew }) {
         <span>{session.phase === 'complete' ? '本轮已结束' : '还有未说完的话'}</span>
       </div>
       <div className="saved-memory-actions">
-        {session.phase === 'complete' ? (
+        {firstNightComplete ? (
+          <button type="button" onClick={onNextChapter}>
+            进入第二夜
+            <Arrow />
+          </button>
+        ) : session.phase === 'complete' ? (
           <button type="button" onClick={onCard}>
             查看上次记忆
             <Arrow />
@@ -213,7 +225,7 @@ function SavedMemory({ session, onContinue, onCard, onNew }) {
   )
 }
 
-function Cover({ session, onNew, onContinue, onCard }) {
+function Cover({ session, onNew, onContinue, onCard, onNextChapter }) {
   return (
     <main className="memory-cover">
       <div className="cover-grid" aria-hidden="true" />
@@ -237,6 +249,7 @@ function Cover({ session, onNew, onContinue, onCard }) {
             session={session}
             onContinue={onContinue}
             onCard={onCard}
+            onNextChapter={onNextChapter}
             onNew={onNew}
           />
         ) : (
@@ -292,6 +305,7 @@ function MemoryChips({ session }) {
     ...session.facts.slice(-2).map((text) => ({ type: 'FACT', text })),
     ...session.preferences.slice(-1).map((text) => ({ type: 'TONE', text })),
     ...session.promises.slice(-1).map((text) => ({ type: 'PROMISE', text })),
+    ...(session.clues || []).slice(-2).map((text) => ({ type: 'CLUE', text })),
   ]
 
   if (!memories.length) {
@@ -312,11 +326,13 @@ function MemoryChips({ session }) {
 
 function Game({ session, busy, error, onChoose, onHome }) {
   const lastPlayer = [...session.history].reverse().find((item) => item.role === 'player')
+  const chapter = chapterMeta[session.chapter || 1]
+  const currentEvent = chapter.beats[Math.min(session.round, chapter.beats.length - 1)]
   const returnLine = useMemo(() => {
     if (session.round === 0 || session.phase === 'complete') return null
-    const lastFact = session.facts.at(-1)
+    const lastFact = session.lastClue || session.facts.at(-1)
     return lastFact
-      ? `她记得你上次说过：“${lastFact}”`
+      ? `她记得上一轮留下的线索：“${lastFact}”`
       : '她记得你回来过。'
   }, [session])
 
@@ -325,8 +341,8 @@ function Game({ session, busy, error, onChoose, onHome }) {
       <section className="game-visual">
         <div className="game-scene-grid" aria-hidden="true" />
         <div className="game-scene-title">
-          <span>THE EMBER INN</span>
-          <small>仍在营业</small>
+          <span>{chapter.label}</span>
+          <small>{chapter.title || '仍在营业'}</small>
         </div>
         <WardenPortrait speaking={busy} />
         <div className="game-visual-caption">
@@ -344,8 +360,8 @@ function Game({ session, busy, error, onChoose, onHome }) {
       <section className="dialogue-panel">
         <div className="dialogue-head">
           <div>
-            <span>SESSION / {String(session.round).padStart(2, '0')}</span>
-            <strong>第五夜，停电后第 137 天</strong>
+            <span>NIGHT 0{session.chapter || 1} / EVENT {String(session.round + 1).padStart(2, '0')} OF 05</span>
+            <strong>停电后第 {session.chapter === 2 ? 138 : 137} 天</strong>
           </div>
           <button type="button" onClick={onHome}>
             离开
@@ -353,6 +369,18 @@ function Game({ session, busy, error, onChoose, onHome }) {
         </div>
 
         <TrustMeter trust={session.trust} />
+
+        <div className="scene-objective">
+          <div>
+            <span>本夜目标</span>
+            <p>{chapter.objective}</p>
+          </div>
+          <div>
+            <span>当前事件</span>
+            <strong>{currentEvent.title}</strong>
+            <p>{currentEvent.objective}</p>
+          </div>
+        </div>
 
         {returnLine && <div className="return-note">{returnLine}</div>}
 
@@ -399,9 +427,10 @@ function Game({ session, busy, error, onChoose, onHome }) {
   )
 }
 
-function MemoryCard({ session, onReturn, onNew }) {
+function MemoryCard({ session, onReturn, onNextChapter, onNew }) {
   const summary = memorySummary(session)
   const title = memoryTitle(session)
+  const canContinue = session.chapter !== 2
 
   return (
     <main className="memory-card-screen">
@@ -431,7 +460,10 @@ function MemoryCard({ session, onReturn, onNew }) {
           <div>
             <span>记忆条目</span>
             <strong>
-              {session.facts.length + session.preferences.length + session.promises.length}
+              {session.facts.length +
+                session.preferences.length +
+                session.promises.length +
+                (session.clues || []).length}
             </strong>
           </div>
         </div>
@@ -457,6 +489,16 @@ function MemoryCard({ session, onReturn, onNew }) {
               )}
             </ul>
           </div>
+          <div>
+            <span>CLUES / 线索</span>
+            <ul>
+              {(session.clues || []).length ? (
+                session.clues.map((clue) => <li key={clue}>{clue}</li>)
+              ) : (
+                <li>没有找到可用于后续的线索</li>
+              )}
+            </ul>
+          </div>
         </div>
         <div className="memory-card-seal">
           <span>MI</span>
@@ -464,10 +506,17 @@ function MemoryCard({ session, onReturn, onNew }) {
         </div>
       </div>
       <div className="memory-card-actions">
-        <button type="button" onClick={onReturn}>
-          返回旅馆门口
-          <Arrow />
-        </button>
+        {canContinue ? (
+          <button type="button" onClick={onNextChapter}>
+            进入第二夜
+            <Arrow />
+          </button>
+        ) : (
+          <button type="button" onClick={onReturn}>
+            返回旅馆门口
+            <Arrow />
+          </button>
+        )}
         <button type="button" onClick={onNew}>
           <Restart />
           覆盖记忆，重新开始
@@ -522,6 +571,15 @@ function MemoryInn() {
     setScreen('card')
   }
 
+  const startNextChapter = () => {
+    if (!session) return
+    const next = createSecondNight(session)
+    setSession(next)
+    setApiMode('live')
+    setError('')
+    setScreen('game')
+  }
+
   const choose = async (choice) => {
     if (!session || busy) return
     setBusy(true)
@@ -535,12 +593,19 @@ function MemoryInn() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           round: session.round + 1,
+          chapter: session.chapter || 1,
           trust: session.trust,
           playerChoice: choice.label,
+          objective: chapterMeta[session.chapter || 1].objective,
+          eventTitle:
+            chapterMeta[session.chapter || 1].beats[
+              Math.min(session.round, chapterMeta[session.chapter || 1].beats.length - 1)
+            ].title,
           memory: {
             facts: session.facts,
             preferences: session.preferences,
             promises: session.promises,
+            clues: session.clues || [],
           },
           history: session.history,
         }),
@@ -578,7 +643,7 @@ function MemoryInn() {
   return (
     <div className="memory-page">
       <div className="memory-noise" aria-hidden="true" />
-      <Header onHome={goHome} apiMode={apiMode} />
+      <Header onHome={goHome} apiMode={apiMode} chapter={session?.chapter || 1} />
 
       {screen === 'cover' && (
         <Cover
@@ -586,6 +651,7 @@ function MemoryInn() {
           onNew={newNight}
           onContinue={continueSession}
           onCard={showMemory}
+          onNextChapter={startNextChapter}
         />
       )}
       {screen === 'game' && session && (
@@ -601,6 +667,7 @@ function MemoryInn() {
         <MemoryCard
           session={session}
           onReturn={() => setScreen('cover')}
+          onNextChapter={startNextChapter}
           onNew={newNight}
         />
       )}
