@@ -167,7 +167,13 @@ button {
   font: 500 21px/1 "DM Mono", monospace;
 }
 
-.world-reset {
+.world-header-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.world-reset,
+.world-help {
   padding: 11px 15px;
   border: 1px solid rgba(73, 62, 44, 0.2);
   border-radius: 11px;
@@ -178,7 +184,13 @@ button {
   transition: 160ms ease;
 }
 
-.world-reset:hover {
+.world-help {
+  color: #405a42;
+  background: rgba(255, 253, 245, 0.58);
+}
+
+.world-reset:hover,
+.world-help:hover {
   border-color: rgba(73, 62, 44, 0.45);
   background: rgba(255, 255, 255, 0.48);
 }
@@ -831,6 +843,29 @@ kbd {
   border-radius: 10px;
 }
 
+.patient-dialogue {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(255, 253, 245, 0.54);
+}
+
+.patient-dialogue p {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 9px;
+  margin: 0;
+  color: #4f5147;
+  font: 400 13px/1.7 "Songti SC", "STSong", serif;
+}
+
+.patient-dialogue p span {
+  color: #8b4938;
+  font: 600 11px/1.9 "Microsoft YaHei", sans-serif;
+}
+
 .patient-observation span {
   flex: 0 0 auto;
   color: #8b4836;
@@ -1154,6 +1189,189 @@ kbd {
   background: #ddc58f;
 }
 
+.world-legacy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 16px;
+  margin-top: 17px;
+  color: rgba(242, 233, 212, 0.56);
+  font-size: 10px;
+}
+
+.world-intro {
+  position: absolute;
+  z-index: 120;
+  inset: 0;
+  overflow: hidden;
+  color: #f2ead7;
+  background:
+    radial-gradient(circle at 72% 22%, rgba(207, 185, 128, 0.18), transparent 30%),
+    linear-gradient(145deg, #18271e 0%, #263b2e 55%, #17251d 100%);
+}
+
+.intro-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px);
+  background-size: 31px 29px, 47px 43px;
+  mix-blend-mode: screen;
+}
+
+.intro-mountains {
+  position: absolute;
+  inset: auto -10% 0;
+  height: 72%;
+  opacity: 0.5;
+}
+
+.intro-mountains i {
+  position: absolute;
+  bottom: -18%;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 0 0;
+  background: #1d3025;
+  transform: rotate(45deg);
+}
+
+.intro-mountains i:nth-child(1) {
+  left: -13%;
+}
+
+.intro-mountains i:nth-child(2) {
+  right: -8%;
+  bottom: -31%;
+  background: #20372a;
+  transform: rotate(38deg);
+}
+
+.intro-mountains i:nth-child(3) {
+  right: 26%;
+  bottom: -47%;
+  background: #314a39;
+  transform: rotate(51deg);
+}
+
+.intro-skip {
+  position: absolute;
+  top: 30px;
+  right: 34px;
+  padding: 9px 12px;
+  border: 1px solid rgba(240, 228, 198, 0.2);
+  border-radius: 8px;
+  color: rgba(243, 235, 215, 0.7);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.intro-content {
+  position: absolute;
+  top: 50%;
+  left: clamp(36px, 10vw, 170px);
+  width: min(650px, calc(100vw - 72px));
+  transform: translateY(-52%);
+  animation: intro-copy-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes intro-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-52% + 18px));
+  }
+}
+
+.intro-content > span {
+  color: #ceb77d;
+  font: 500 11px/1.3 "DM Mono", monospace;
+  letter-spacing: 0.2em;
+}
+
+.intro-content h1 {
+  max-width: 720px;
+  margin: 18px 0 22px;
+  color: #f5eddb;
+  font: 600 clamp(34px, 4.5vw, 64px)/1.22 "Songti SC", "STSong", serif;
+  letter-spacing: 0.04em;
+}
+
+.intro-content > p {
+  max-width: 620px;
+  margin: 0;
+  color: rgba(240, 232, 211, 0.7);
+  font: 400 15px/2 "Songti SC", "STSong", serif;
+}
+
+.intro-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.intro-controls span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(236, 223, 191, 0.16);
+  border-radius: 8px;
+  color: rgba(242, 234, 214, 0.72);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
+}
+
+.intro-footer {
+  position: absolute;
+  right: clamp(28px, 7vw, 100px);
+  bottom: 43px;
+  left: clamp(36px, 10vw, 170px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.intro-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.intro-dots button {
+  width: 24px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(239, 229, 205, 0.25);
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.intro-dots button.is-active {
+  width: 42px;
+  background: #d1b97e;
+}
+
+.intro-next {
+  min-width: 120px;
+  padding: 12px 18px;
+  border: 1px solid #d4bf8c;
+  border-radius: 9px;
+  color: #28352a;
+  background: #dbc58e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.intro-next:hover {
+  background: #ead7a6;
+}
+
 @media (max-width: 1180px) {
   .world-topbar {
     grid-template-columns: 1fr auto auto;
@@ -1199,7 +1417,8 @@ kbd {
   }
 
   .world-brand small,
-  .world-reset {
+  .world-reset,
+  .world-help {
     display: none;
   }
 
@@ -1319,6 +1538,37 @@ kbd {
 
   .world-ending-card h1 {
     font-size: 30px;
+  }
+
+  .intro-content {
+    top: 46%;
+    left: 22px;
+    width: calc(100vw - 44px);
+  }
+
+  .intro-content h1 {
+    margin: 14px 0 17px;
+    font-size: 34px;
+  }
+
+  .intro-content > p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .intro-footer {
+    right: 20px;
+    bottom: 24px;
+    left: 22px;
+  }
+
+  .intro-skip {
+    top: 18px;
+    right: 18px;
+  }
+
+  .patient-dialogue p {
+    grid-template-columns: 42px 1fr;
   }
 
   .world-ending-stats {

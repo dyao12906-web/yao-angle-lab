@@ -7,19 +7,109 @@ import {
   createInitialState,
   crops,
   FINAL_DAY,
+  legacyStartingSilver,
+  loadLegacy,
   loadGame,
   patients,
+  recordRun,
   recipes,
   saveGame,
   weathers,
 } from './gameData.js'
 import { HerbWorldScene } from './game/HerbWorldScene.js'
 
+const INTRO_KEY = 'herb-jianghu-intro-seen-v1'
+const INTRO_SLIDES = [
+  {
+    kicker: '序章 · 封山',
+    title: '十二年前，药庐关上了门。',
+    body: '一场大雪掩盖了山路，也带走了药庐旧主的名字。你只在山下留下了一间空屋、十八畦药圃，和一盏没有熄灭的灯。',
+  },
+  {
+    kicker: '第一夜 · 来客',
+    title: '十二个人，带着十二段未说完的话。',
+    body: '有人来求药，有人来问旧案。他们未必都是病人，但每个人都在找同一个答案。完成药案会得到银两或声望，也会改变药庐最后的结局。',
+  },
+  {
+    kicker: '经营 · 草木',
+    title: '种下去，等到天亮。',
+    body: '空地播种，未浇水的药草需要浇水，成熟后采收。收获会返还 1 份种子；如果某种种子用尽，第二天清晨会补回 1 份，不会卡死进度。',
+  },
+  {
+    kicker: '操作 · 入江湖',
+    title: '走到他们身边，听故事开始。',
+    body: 'WASD 或方向键移动；靠近人物、药圃或药庐门口后按 E。也可以直接点击附近的地块。Esc 关闭面板，回屋即可结束当天。',
+  },
+]
+
 function pushLog(current, message) {
   return {
     ...current,
     journal: [...current.journal, message].slice(-12),
   }
+}
+
+function CinematicIntro({ onFinish }) {
+  const [slide, setSlide] = useState(0)
+  const current = INTRO_SLIDES[slide]
+
+  useEffect(() => {
+    if (slide >= INTRO_SLIDES.length - 1) return undefined
+    const timer = window.setTimeout(
+      () => setSlide((currentSlide) => Math.min(currentSlide + 1, INTRO_SLIDES.length - 1)),
+      5000,
+    )
+    return () => window.clearTimeout(timer)
+  }, [slide])
+
+  return (
+    <div className="world-intro">
+      <div className="intro-grain" />
+      <div className="intro-mountains" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <button type="button" className="intro-skip" onClick={onFinish}>
+        跳过序章
+      </button>
+      <div className="intro-content" key={slide}>
+        <span>{current.kicker}</span>
+        <h1>{current.title}</h1>
+        <p>{current.body}</p>
+        {slide === INTRO_SLIDES.length - 1 && (
+          <div className="intro-controls">
+            <span><kbd>WASD</kbd> 移动</span>
+            <span><kbd>E</kbd> 互动</span>
+            <span><kbd>鼠标</kbd> 点击地块</span>
+            <span><kbd>Esc</kbd> 关闭</span>
+          </div>
+        )}
+      </div>
+      <div className="intro-footer">
+        <div className="intro-dots">
+          {INTRO_SLIDES.map((item, index) => (
+            <button
+              type="button"
+              className={index === slide ? 'is-active' : ''}
+              aria-label={`第 ${index + 1} 页：${item.kicker}`}
+              onClick={() => setSlide(index)}
+              key={item.kicker}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          className="intro-next"
+          onClick={() =>
+            slide < INTRO_SLIDES.length - 1 ? setSlide(slide + 1) : onFinish()
+          }
+        >
+          {slide < INTRO_SLIDES.length - 1 ? '继续' : '推开药庐的门'}
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function Panel({ eyebrow, title, onClose, children, wide = false }) {
@@ -73,6 +163,14 @@ function PatientPanel({ patient, state, onResolve }) {
       </div>
 
       <blockquote>{patient.request}</blockquote>
+      <div className="patient-dialogue">
+        {patient.dialogue.map((line, index) => (
+          <p key={line}>
+            <span>{index === 0 ? patient.name : '……'}</span>
+            {line}
+          </p>
+        ))}
+      </div>
       <div className="patient-observation">
         <span>你注意到</span>
         <p>{patient.secret}</p>
@@ -141,10 +239,15 @@ export default function HerbWorldGame() {
   const gameRef = useRef(null)
   const sceneRef = useRef(null)
   const interactionRef = useRef(null)
+  const recordedRunRef = useRef(null)
   const [state, setState] = useState(() => loadGame())
   const latestStateRef = useRef(state)
   const [nearby, setNearby] = useState(null)
   const [panel, setPanel] = useState(null)
+  const [introOpen, setIntroOpen] = useState(
+    () => !window.localStorage.getItem(INTRO_KEY),
+  )
+  const [legacy, setLegacy] = useState(() => loadLegacy())
   const [toast, setToast] = useState('')
 
   latestStateRef.current = state
@@ -173,6 +276,12 @@ export default function HerbWorldGame() {
   useEffect(() => {
     saveGame(state)
   }, [state])
+
+  useEffect(() => {
+    if (!state.ended || recordedRunRef.current === state.runId) return
+    recordedRunRef.current = state.runId
+    setLegacy(recordRun(state))
+  }, [state.ended, state.runId])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -268,8 +377,8 @@ export default function HerbWorldGame() {
   }, [state])
 
   useEffect(() => {
-    sceneRef.current?.setModalOpen(Boolean(panel) || state.ended)
-  }, [panel, state.ended])
+    sceneRef.current?.setModalOpen(Boolean(panel) || state.ended || introOpen)
+  }, [panel, state.ended, introOpen])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -355,14 +464,18 @@ export default function HerbWorldGame() {
             ...current.herbs,
             [crop.id]: (current.herbs[crop.id] || 0) + 1,
           },
+          seeds: {
+            ...current.seeds,
+            [crop.id]: (current.seeds[crop.id] || 0) + 1,
+          },
           plots: current.plots.map((item) =>
             item.id === plotId
               ? { ...item, crop: null, stage: 0, watered: false }
               : item,
           ),
         }
-        notify(`收获一株${crop.name}，已经放进药篓。`)
-        return pushLog(next, `收获一株${crop.name}。`)
+        notify(`收获一株${crop.name}，并留下了 1 份种子。`)
+        return pushLog(next, `收获一株${crop.name}，留下 1 份种子。`)
       }
 
       return current
@@ -430,11 +543,23 @@ export default function HerbWorldGame() {
   const restart = () => {
     clearGame()
     const fresh = createInitialState()
+    const currentLegacy = loadLegacy()
+    const bonus = legacyStartingSilver(currentLegacy)
+    if (bonus > 0) {
+      fresh.silver += bonus
+      fresh.journal.push(`旧日传承让药庐多留下了 ${bonus} 两银子。`)
+    }
+    recordedRunRef.current = null
     setState(fresh)
     setPanel(null)
     setNearby(null)
     sceneRef.current?.setWorldState(fresh)
     notify('药庐重新开张。')
+  }
+
+  const finishIntro = () => {
+    window.localStorage.setItem(INTRO_KEY, '1')
+    setIntroOpen(false)
   }
 
   const nearbyTitle = nearby
@@ -476,9 +601,14 @@ export default function HerbWorldGame() {
             <strong>{state.reputation}</strong>
           </span>
         </div>
-        <button type="button" className="world-reset" onClick={() => setPanel('reset')}>
-          重新开庐
-        </button>
+        <div className="world-header-actions">
+          <button type="button" className="world-help" onClick={() => setIntroOpen(true)}>
+            故事 / 操作
+          </button>
+          <button type="button" className="world-reset" onClick={() => setPanel('reset')}>
+            重新开庐
+          </button>
+        </div>
       </header>
 
       <aside className="world-objective">
@@ -509,7 +639,7 @@ export default function HerbWorldGame() {
       <aside className="world-pouch" aria-label="种子与药篓">
         <header>
           <span>种子袋 / 药篓</span>
-          <small>点击种子可在空地播种</small>
+          <small>收获返种 · 用尽次日补给</small>
         </header>
         <div>
           {Object.values(crops).map((crop) => (
@@ -613,13 +743,7 @@ export default function HerbWorldGame() {
             <span>TWELVE DAYS AT THE HERB HUT</span>
             <i>终</i>
             <h1>
-              {completedCount === patients.length
-                ? '山河药引'
-                : state.reputation >= 7
-                  ? '草木有灵'
-                  : state.reputation >= 3
-                    ? '药庐初成'
-                    : '门可罗雀'}
+              {state.endingTitle || '山河药引'}
             </h1>
             <p>{state.ending}</p>
             <div className="world-ending-stats">
@@ -630,11 +754,20 @@ export default function HerbWorldGame() {
             </div>
             <div className="world-ending-actions">
               <a href={homeHref}>返回作品集</a>
-              <button type="button" onClick={restart}>再开一炉</button>
+              <button type="button" onClick={restart}>
+                带传承再开一炉
+              </button>
+            </div>
+            <div className="world-legacy">
+              <span>已完成轮回 {legacy.runs}</span>
+              <span>历史评分 {legacy.bestScore}</span>
+              <span>下次起步银两 +{legacyStartingSilver(legacy)}</span>
             </div>
           </div>
         </div>
       )}
+
+      {introOpen && !state.ended && <CinematicIntro onFinish={finishIntro} />}
     </main>
   )
 }

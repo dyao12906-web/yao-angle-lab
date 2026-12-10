@@ -339,6 +339,36 @@ function createCharacterFigure(scene, palette, variant = 'traveler') {
   const leftArm = makeArm(-16)
   const rightArm = makeArm(16)
 
+  const silhouetteBack = []
+  if (variant === 'swordsman') {
+    const ponytail = scene.add.ellipse(-16, -36, 9, 25, palette.hair).setRotation(0.42)
+    silhouetteBack.push(ponytail)
+  }
+  if (variant === 'mysterious') {
+    const cloak = scene.add.graphics()
+    cloak.fillStyle(palette.robeDark)
+    cloak.fillTriangle(-31, 31, 31, 31, 0, -17)
+    const hood = scene.add.circle(0, -32, 24, palette.robeDark)
+    silhouetteBack.push(cloak, hood)
+  }
+  if (variant === 'merchant') {
+    const belly = scene.add.ellipse(0, 9, 43, 31, palette.robeDark)
+    silhouetteBack.push(belly)
+  }
+  if (variant === 'constable') {
+    const mantle = scene.add.graphics()
+    mantle.fillStyle(palette.robeDark)
+    mantle.fillTriangle(-27, -5, -10, -15, -8, 12)
+    mantle.fillTriangle(27, -5, 10, -15, 8, 12)
+    silhouetteBack.push(mantle)
+  }
+  if (variant === 'mentor') {
+    const longRobe = scene.add.graphics()
+    longRobe.fillStyle(palette.robeDark)
+    longRobe.fillTriangle(-25, 39, 25, 39, 0, -5)
+    silhouetteBack.push(longRobe)
+  }
+
   const robe = scene.add.graphics()
   robe.fillStyle(palette.robeDark)
   robe.fillTriangle(-23, 29, 23, 29, 0, -3)
@@ -536,6 +566,7 @@ function createCharacterFigure(scene, palette, variant = 'traveler') {
   }
 
   body.add([
+    ...silhouetteBack,
     leftLeg,
     rightLeg,
     leftArm,
