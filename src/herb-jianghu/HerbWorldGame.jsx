@@ -422,7 +422,7 @@ export default function HerbWorldGame() {
     setPanel(null)
     notify(
       state.day >= FINAL_DAY
-        ? '八日已尽，药庐的故事有了结果。'
+        ? '十二日已尽，药庐的故事有了结果。'
         : '夜色落下，药圃进入了新的一天。',
     )
   }
@@ -483,7 +483,12 @@ export default function HerbWorldGame() {
 
       <aside className="world-objective">
         <span>
-          {state.day <= 4 ? '第一卷 · 门前来客' : '第二卷 · 药庐旧事'} / 第 {state.day} 日
+          {state.day <= 4
+            ? '第一卷 · 门前来客'
+            : state.day <= 8
+              ? '第二卷 · 药庐旧事'
+              : '第三卷 · 山门之外'}{' '}
+          / 第 {state.day} 日
         </span>
         <strong>照顾药圃，听完来客的话。</strong>
         <p>
@@ -605,7 +610,7 @@ export default function HerbWorldGame() {
       {state.ended && (
         <div className="world-ending">
           <div className="world-ending-card">
-            <span>EIGHT DAYS AT THE HERB HUT</span>
+            <span>TWELVE DAYS AT THE HERB HUT</span>
             <i>终</i>
             <h1>
               {completedCount === patients.length

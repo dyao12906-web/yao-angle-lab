@@ -211,6 +211,106 @@ const NPC_VISUALS = {
       pouchFlap: 0x62492f,
     },
   },
+  merchant: {
+    x: 260,
+    y: 745,
+    scale: 0.93,
+    badge: 0x8a5a37,
+    palette: {
+      robe: 0x8f6548,
+      robeDark: 0x5c4030,
+      robeLight: 0xb28663,
+      accent: 0xd3ae67,
+      collar: 0xe1d5b8,
+      sash: 0x513b30,
+      trousers: 0x3d403b,
+      boots: 0x2c2e2b,
+      skin: 0xd8b18a,
+      hair: 0x2e2925,
+      hairPin: 0xcba267,
+      eye: 0x2d302b,
+      mouth: 0x85594c,
+      outline: 0x392d25,
+      strap: 0x624531,
+      satchel: 0xa0784f,
+      pouchFlap: 0x68492f,
+    },
+  },
+  constable: {
+    x: 150,
+    y: 610,
+    scale: 0.96,
+    badge: 0x4b596a,
+    palette: {
+      robe: 0x4e5b6b,
+      robeDark: 0x303945,
+      robeLight: 0x718092,
+      accent: 0x9b473e,
+      collar: 0xd1c9b6,
+      sash: 0x4b3330,
+      trousers: 0x2d353b,
+      boots: 0x242a2d,
+      skin: 0xd2aa82,
+      hair: 0x242522,
+      hairPin: 0x8f7959,
+      eye: 0x272c2f,
+      mouth: 0x78504a,
+      outline: 0x222c34,
+      strap: 0x493a31,
+      satchel: 0x6f5941,
+      pouchFlap: 0x46372b,
+    },
+  },
+  musician: {
+    x: 390,
+    y: 915,
+    scale: 0.94,
+    badge: 0x456d75,
+    palette: {
+      robe: 0x52767b,
+      robeDark: 0x344f55,
+      robeLight: 0x78999d,
+      accent: 0xc5aa72,
+      collar: 0xd8ddd0,
+      sash: 0x3f4847,
+      trousers: 0x2d3d40,
+      boots: 0x222e31,
+      skin: 0xd6b18c,
+      hair: 0x25292a,
+      hairPin: 0x9a805c,
+      eye: 0x253135,
+      mouth: 0x81594f,
+      outline: 0x253a3f,
+      strap: 0x4c4036,
+      satchel: 0x74604a,
+      pouchFlap: 0x4a3c31,
+    },
+  },
+  mentor: {
+    x: 955,
+    y: 905,
+    scale: 1,
+    badge: 0x596c59,
+    palette: {
+      robe: 0x71806e,
+      robeDark: 0x4c5b4c,
+      robeLight: 0x97a495,
+      accent: 0xb89965,
+      collar: 0xe9e5d7,
+      sash: 0x5d4c39,
+      trousers: 0x39443c,
+      boots: 0x29312b,
+      skin: 0xd1ac86,
+      hair: 0xc8c5ba,
+      hairPin: 0x9a7a56,
+      eye: 0x313831,
+      mouth: 0x76544d,
+      outline: 0x334035,
+      strap: 0x594736,
+      satchel: 0x7c674c,
+      pouchFlap: 0x51402e,
+    },
+  },
 }
 
 function createCharacterFigure(scene, palette, variant = 'traveler') {
@@ -382,6 +482,57 @@ function createCharacterFigure(scene, palette, variant = 'traveler') {
     const herb = scene.add.circle(-4, -7, 4, 0x66834f)
     basket.add([basketBody, basketRim, herb])
     accessories.push(scarf, basket)
+  }
+  if (variant === 'merchant') {
+    const hat = scene.add.ellipse(0, -23, 30, 6, 0x5b4230)
+    const hatTop = scene.add.ellipse(0, -27, 17, 8, 0x806044)
+    const abacus = scene.add.container(-24, 8)
+    const frame = scene.add.rectangle(0, 0, 20, 15, 0x7b5637).setStrokeStyle(1.2, 0x3f3328)
+    const rod1 = scene.add.rectangle(0, -4, 17, 1, 0xd3c39d)
+    const rod2 = scene.add.rectangle(0, 1, 17, 1, 0xd3c39d)
+    const rod3 = scene.add.rectangle(0, 6, 17, 1, 0xd3c39d)
+    const bead1 = scene.add.circle(-5, -4, 1.6, 0xc29c58)
+    const bead2 = scene.add.circle(3, 1, 1.6, 0xc29c58)
+    abacus.add([frame, rod1, rod2, rod3, bead1, bead2])
+    head.add([hat, hatTop])
+    accessories.push(abacus)
+  }
+  if (variant === 'constable') {
+    const cap = scene.add.rectangle(0, -22, 22, 5, 0x343a42)
+    const capFin = scene.add.rectangle(0, -28, 7, 7, 0x49515b)
+    const token = scene.add.rectangle(18, 7, 12, 15, 0x7c3f35).setStrokeStyle(1.2, 0xc7aa72)
+    const blade = scene.add.rectangle(-20, 9, 4, 35, 0x3c4548).setRotation(0.35)
+    head.add([cap, capFin])
+    accessories.push(token, blade)
+  }
+  if (variant === 'musician') {
+    const qin = scene.add.container(19, 4)
+    qin.setRotation(-0.36)
+    const caseBody = scene.add.rectangle(0, 0, 13, 58, 0x3e4947).setStrokeStyle(1.3, 0x8c7a58)
+    const tie1 = scene.add.rectangle(0, -13, 14, 3, 0x8e7048)
+    const tie2 = scene.add.rectangle(0, 16, 14, 3, 0x8e7048)
+    qin.add([caseBody, tie1, tie2])
+    const musicMark = scene.add.text(-20, -24, '音', {
+      fontFamily: 'STSong, Songti SC, serif',
+      fontSize: '10px',
+      color: '#d8c79f',
+    })
+    accessories.push(qin, musicMark)
+  }
+  if (variant === 'mentor') {
+    const longBeard = scene.add.graphics()
+    longBeard.fillStyle(0xd7d5cc)
+    longBeard.fillTriangle(-7, 12, 7, 12, 0, 31)
+    const scroll = scene.add.rectangle(-25, 10, 9, 25, 0xd7c69e).setRotation(-0.18)
+    const scrollTie = scene.add.rectangle(-25, 10, 10, 3, 0x7a5d3d).setRotation(-0.18)
+    const herbBundle = scene.add.container(25, 10)
+    const stem1 = scene.add.rectangle(-2, 0, 2, 21, 0x62784e).setRotation(0.2)
+    const stem2 = scene.add.rectangle(2, 1, 2, 20, 0x71885c).setRotation(-0.18)
+    const leaf1 = scene.add.circle(-5, -8, 4, 0x718f59)
+    const leaf2 = scene.add.circle(5, -7, 4, 0x617d4b)
+    herbBundle.add([stem1, stem2, leaf1, leaf2])
+    head.add(longBeard)
+    accessories.push(scroll, scrollTie, herbBundle)
   }
 
   body.add([

@@ -203,6 +203,62 @@ export const patients = [
     reputation: 3,
     memory: '小满走出很远又回头，说药庐以后还会有新的客人。',
   },
+  {
+    id: 'wen-jiuniang',
+    model: 'merchant',
+    name: '温九娘',
+    title: '带着账本的药商',
+    day: 9,
+    portrait: '温',
+    request: '她的商队要在封山前赶路，想带几份暖行饮，也顺便打听一桩旧账。',
+    secret: '账本里夹着一张十二年前的药材订单，收货人正是你的师父。',
+    recipe: 'warmRoad',
+    pay: 46,
+    reputation: 2,
+    memory: '温九娘把那张旧订单留给了你，却没有说出买药人的名字。',
+  },
+  {
+    id: 'huo-qingya',
+    model: 'constable',
+    name: '霍青崖',
+    title: '巡山校尉',
+    day: 10,
+    portrait: '霍',
+    request: '他旧伤复发，需要在巡夜前带一盒舒络膏，还想确认药庐是否私藏禁药。',
+    secret: '他的巡山令背面的官印，与鹤翁那把旧钥匙来自同一座衙署。',
+    recipe: 'openVine',
+    pay: 52,
+    reputation: 2,
+    memory: '霍青崖没有搜药庐，只把巡山令留给你看了一眼。',
+  },
+  {
+    id: 'lu-wusheng',
+    model: 'musician',
+    name: '陆无声',
+    title: '背琴而来的雨客',
+    day: 11,
+    portrait: '陆',
+    request: '他要在檐下避雨，并请你配一炉安笺香，说有人会在琴声里回来。',
+    secret: '他的琴匣里有一枚金铃，和无名客留下的一模一样。',
+    recipe: 'calmLetter',
+    pay: 58,
+    reputation: 3,
+    memory: '陆无声终于承认，无名客不是一个人，而是一群不肯留下姓名的人。',
+  },
+  {
+    id: 'wen-chunshan',
+    model: 'mentor',
+    name: '闻春山',
+    title: '药庐旧主',
+    day: 12,
+    portrait: '闻',
+    request: '老人在山门外等到天亮，只要最后一包归铃散。他说这次不会再不告而别。',
+    secret: '他就是你的师父。十二年前那场封山，药庐和你都被留在了故事里。',
+    recipe: 'returnBell',
+    pay: 64,
+    reputation: 4,
+    memory: '闻春山把药庐钥匙重新放回你手里，说往后的方子由你来写。',
+  },
 ]
 
 export const FINAL_DAY = Math.max(...patients.map((patient) => patient.day))
@@ -290,7 +346,7 @@ export function advanceDay(state) {
     const score = state.silver + state.reputation * 12 + completedCount * 20
     const ending =
       completedCount === patients.length
-        ? '八位来客的线索终于连在一起。药庐的山门再次打开，门外却不是终点，而是另一段江湖。'
+        ? '十二位来客的线索终于连在一起。药庐的山门再次打开，门外却不是终点，而是另一段江湖。'
         : state.reputation >= 7
           ? '药庐的山门没有再关上。有人说，无论江湖闹成什么样，这里总有一盏灯。'
           : state.reputation >= 3
