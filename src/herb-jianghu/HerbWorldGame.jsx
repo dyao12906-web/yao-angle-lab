@@ -6,6 +6,7 @@ import {
   clearGame,
   createInitialState,
   crops,
+  FINAL_DAY,
   loadGame,
   patients,
   recipes,
@@ -197,6 +198,10 @@ export default function HerbWorldGame() {
         return
       }
       if (target.type === 'npc') {
+        setState((current) => ({
+          ...current,
+          selectedCase: target.patientId || current.selectedCase,
+        }))
         setPanel('patient')
         return
       }
@@ -415,7 +420,11 @@ export default function HerbWorldGame() {
       return nextPatient ? { ...next, selectedCase: nextPatient.id } : next
     })
     setPanel(null)
-    notify(state.day >= 4 ? '四日已尽，药庐的故事有了结果。' : '夜色落下，药圃进入了新的一天。')
+    notify(
+      state.day >= FINAL_DAY
+        ? '八日已尽，药庐的故事有了结果。'
+        : '夜色落下，药圃进入了新的一天。',
+    )
   }
 
   const restart = () => {
@@ -432,7 +441,7 @@ export default function HerbWorldGame() {
     ? nearby.type === 'plot'
       ? `${nearby.id + 1} 号药圃`
       : nearby.type === 'npc'
-        ? activePatient?.name || '来客'
+        ? patients.find((patient) => patient.id === nearby.patientId)?.name || '来客'
         : '药庐门口'
     : ''
 
@@ -473,7 +482,9 @@ export default function HerbWorldGame() {
       </header>
 
       <aside className="world-objective">
-        <span>TODAY / 第 {state.day} 日</span>
+        <span>
+          {state.day <= 4 ? '第一卷 · 门前来客' : '第二卷 · 药庐旧事'} / 第 {state.day} 日
+        </span>
         <strong>照顾药圃，听完来客的话。</strong>
         <p>
           {openCases > 0
@@ -594,14 +605,16 @@ export default function HerbWorldGame() {
       {state.ended && (
         <div className="world-ending">
           <div className="world-ending-card">
-            <span>FOUR DAYS AT THE HERB HUT</span>
+            <span>EIGHT DAYS AT THE HERB HUT</span>
             <i>终</i>
             <h1>
-              {state.reputation >= 5
-                ? '草木有灵'
-                : state.reputation >= 2
-                  ? '药庐初成'
-                  : '门可罗雀'}
+              {completedCount === patients.length
+                ? '山河药引'
+                : state.reputation >= 7
+                  ? '草木有灵'
+                  : state.reputation >= 3
+                    ? '药庐初成'
+                    : '门可罗雀'}
             </h1>
             <p>{state.ending}</p>
             <div className="world-ending-stats">

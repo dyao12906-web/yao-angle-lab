@@ -93,6 +93,7 @@ export const recipes = {
 export const patients = [
   {
     id: 'gu-xingzhou',
+    model: 'messenger',
     name: '顾行舟',
     title: '赶夜路的信使',
     day: 1,
@@ -106,6 +107,7 @@ export const patients = [
   },
   {
     id: 'a-qi',
+    model: 'swordsman',
     name: '阿绮',
     title: '带剑的采药人',
     day: 2,
@@ -119,6 +121,7 @@ export const patients = [
   },
   {
     id: 'shen-po',
+    model: 'elder',
     name: '沈婆婆',
     title: '不肯下山的旧客',
     day: 3,
@@ -132,6 +135,7 @@ export const patients = [
   },
   {
     id: 'night-guest',
+    model: 'mysterious',
     name: '无名客',
     title: '雨夜叩门的人',
     day: 4,
@@ -143,7 +147,65 @@ export const patients = [
     reputation: 3,
     memory: '无名客没有留下名字，却带走了你做出的最后一味药。',
   },
+  {
+    id: 'liu-sangeng',
+    model: 'storyteller',
+    name: '柳三更',
+    title: '追故事的说书人',
+    day: 5,
+    portrait: '柳',
+    request: '他要把药庐四日里发生的事说成一段书，先讨一盏安笺香润喉。',
+    secret: '他准确说出了顾行舟袖口青泥来自哪一座山。',
+    recipe: 'calmLetter',
+    pay: 28,
+    reputation: 2,
+    memory: '柳三更把你的故事带走，也留下了一个未讲完的结尾。',
+  },
+  {
+    id: 'bai-heng',
+    model: 'doctor',
+    name: '白蘅',
+    title: '携箱而来的游方医',
+    day: 6,
+    portrait: '蘅',
+    request: '她要换一盒舒络膏，也替沈婆婆带一份路上用的药。',
+    secret: '药箱夹层里有一张旧方，笔迹和你师父留下的一模一样。',
+    recipe: 'openVine',
+    pay: 34,
+    reputation: 2,
+    memory: '白蘅说，真正难治的从来不是旧伤。',
+  },
+  {
+    id: 'he-weng',
+    model: 'master',
+    name: '鹤翁',
+    title: '关过山门的旧人',
+    day: 7,
+    portrait: '鹤',
+    request: '他要在山门下坐一夜，带一包安笺香去等一位不会来的人。',
+    secret: '他腰间挂着的钥匙，正好能打开药庐后院那扇旧门。',
+    recipe: 'calmLetter',
+    pay: 40,
+    reputation: 3,
+    memory: '鹤翁终于承认，那些来客都是被同一个名字引到这里。',
+  },
+  {
+    id: 'xiao-man',
+    model: 'child',
+    name: '小满',
+    title: '替无名客送铃的人',
+    day: 8,
+    portrait: '满',
+    request: '孩子把一枚金铃放回柜上，请你在日落前配好最后一包归铃散。',
+    secret: '金铃内侧刻着药庐最初的名字，也刻着你尚未写完的姓。',
+    recipe: 'returnBell',
+    pay: 48,
+    reputation: 3,
+    memory: '小满走出很远又回头，说药庐以后还会有新的客人。',
+  },
 ]
+
+export const FINAL_DAY = Math.max(...patients.map((patient) => patient.day))
 
 export const weathers = [
   { name: '山雾', note: '水汽充足，所有药圃自动浇水一次。', rain: true },
@@ -167,7 +229,7 @@ export function createInitialState() {
   plots[12] = { id: 12, crop: 'night', stage: 0, watered: false }
 
   return {
-    version: 2,
+    version: 3,
     day: 1,
     weatherIndex: 2,
     energy: 8,
@@ -191,7 +253,16 @@ export function createInitialState() {
 export function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')
-    return saved?.version === 2 ? saved : createInitialState()
+    if (saved?.version === 3) return saved
+    if (saved?.version === 2) {
+      return {
+        ...saved,
+        version: 3,
+        ended: false,
+        ending: null,
+      }
+    }
+    return createInitialState()
   } catch {
     return createInitialState()
   }
@@ -214,14 +285,17 @@ export function canMakeRecipe(state, recipeId) {
 
 export function advanceDay(state) {
   const nextDay = state.day + 1
-  if (nextDay > 4) {
-    const score = state.silver + state.reputation * 12 + Object.keys(state.completedCases).length * 20
+  if (nextDay > FINAL_DAY) {
+    const completedCount = Object.keys(state.completedCases).length
+    const score = state.silver + state.reputation * 12 + completedCount * 20
     const ending =
-      state.reputation >= 5
-        ? '药庐的山门没有再关上。有人说，无论江湖闹成什么样，这里总有一盏灯。'
-        : state.reputation >= 2
-          ? '你保住了药庐，也记住了几个不该忘记的名字。'
-          : '你收了银两，却没能真正听见门外那些人的故事。'
+      completedCount === patients.length
+        ? '八位来客的线索终于连在一起。药庐的山门再次打开，门外却不是终点，而是另一段江湖。'
+        : state.reputation >= 7
+          ? '药庐的山门没有再关上。有人说，无论江湖闹成什么样，这里总有一盏灯。'
+          : state.reputation >= 3
+            ? '你保住了药庐，也记住了几个不该忘记的名字。'
+            : '你收了银两，却没能真正听见门外那些人的故事。'
     return {
       ...state,
       ended: true,

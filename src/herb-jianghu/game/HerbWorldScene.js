@@ -10,7 +10,210 @@ const PLOT_Y = 505
 const PLOT_GAP_X = 121
 const PLOT_GAP_Y = 122
 
-function createCharacterFigure(scene, palette) {
+const NPC_VISUALS = {
+  messenger: {
+    x: 1288,
+    y: 548,
+    scale: 0.94,
+    badge: 0x9d4833,
+    palette: {
+      robe: 0x9a5745,
+      robeDark: 0x6f392f,
+      robeLight: 0xb86d56,
+      accent: 0xd8bb78,
+      collar: 0xd8c9a5,
+      sash: 0x563a2d,
+      trousers: 0x35453b,
+      boots: 0x2b3029,
+      skin: 0xd7ae83,
+      hair: 0x272622,
+      hairPin: 0xc89d61,
+      eye: 0x2b3029,
+      mouth: 0x7b4f45,
+      outline: 0x2e332b,
+      strap: 0x5a4536,
+      satchel: 0x8b6845,
+      pouchFlap: 0x5d4734,
+    },
+  },
+  swordsman: {
+    x: 1450,
+    y: 670,
+    scale: 0.92,
+    badge: 0x496e67,
+    palette: {
+      robe: 0x55716a,
+      robeDark: 0x314c47,
+      robeLight: 0x78928a,
+      accent: 0xb64038,
+      collar: 0xd9d1b8,
+      sash: 0x733f38,
+      trousers: 0x2c3937,
+      boots: 0x252e2b,
+      skin: 0xd8b18a,
+      hair: 0x252625,
+      hairPin: 0xb53d37,
+      eye: 0x28312e,
+      mouth: 0x8b554d,
+      outline: 0x233630,
+      strap: 0x584338,
+      satchel: 0x7a5c41,
+      pouchFlap: 0x4f3d30,
+    },
+  },
+  elder: {
+    x: 1350,
+    y: 860,
+    scale: 0.96,
+    badge: 0x71604e,
+    palette: {
+      robe: 0x786b59,
+      robeDark: 0x50483d,
+      robeLight: 0x958673,
+      accent: 0x9b8060,
+      collar: 0xd8cdb7,
+      sash: 0x5b4836,
+      trousers: 0x3d423b,
+      boots: 0x2d302b,
+      skin: 0xcfaa84,
+      hair: 0xb8b4aa,
+      hairPin: 0x886c50,
+      eye: 0x34362f,
+      mouth: 0x7c584f,
+      outline: 0x38362f,
+      strap: 0x5f4b38,
+      satchel: 0x806344,
+      pouchFlap: 0x55422f,
+    },
+  },
+  mysterious: {
+    x: 1120,
+    y: 888,
+    scale: 0.94,
+    badge: 0x3f4b61,
+    palette: {
+      robe: 0x3f4a5f,
+      robeDark: 0x252d3b,
+      robeLight: 0x626d83,
+      accent: 0xbca76f,
+      collar: 0x92989f,
+      sash: 0x352b2c,
+      trousers: 0x242c34,
+      boots: 0x1e2529,
+      skin: 0xc7a17d,
+      hair: 0x202326,
+      hairPin: 0x9f926d,
+      eye: 0x20262c,
+      mouth: 0x6d4a45,
+      outline: 0x1d2632,
+      strap: 0x40382f,
+      satchel: 0x5f4f3b,
+      pouchFlap: 0x342d27,
+    },
+  },
+  storyteller: {
+    x: 1460,
+    y: 490,
+    scale: 0.93,
+    badge: 0x776043,
+    palette: {
+      robe: 0x7d6048,
+      robeDark: 0x513d30,
+      robeLight: 0xa47c57,
+      accent: 0xd0a65f,
+      collar: 0xe0d4b6,
+      sash: 0x49372c,
+      trousers: 0x353b38,
+      boots: 0x282d2a,
+      skin: 0xd8b187,
+      hair: 0x2a2825,
+      hairPin: 0xc6a76a,
+      eye: 0x2a2f2b,
+      mouth: 0x87584c,
+      outline: 0x322b25,
+      strap: 0x5a4230,
+      satchel: 0x8f6947,
+      pouchFlap: 0x60452e,
+    },
+  },
+  doctor: {
+    x: 1390,
+    y: 755,
+    scale: 0.92,
+    badge: 0x47786f,
+    palette: {
+      robe: 0x70968d,
+      robeDark: 0x45665f,
+      robeLight: 0x9ab9b0,
+      accent: 0xc7b07a,
+      collar: 0xf0ead9,
+      sash: 0x76634a,
+      trousers: 0x324844,
+      boots: 0x253530,
+      skin: 0xd8b58f,
+      hair: 0x3d3630,
+      hairPin: 0xd0b981,
+      eye: 0x263a35,
+      mouth: 0x875d53,
+      outline: 0x29443e,
+      strap: 0x66513c,
+      satchel: 0x927454,
+      pouchFlap: 0x604b39,
+    },
+  },
+  master: {
+    x: 1245,
+    y: 875,
+    scale: 0.98,
+    badge: 0x697069,
+    palette: {
+      robe: 0x8a9189,
+      robeDark: 0x5e665f,
+      robeLight: 0xb6bbb2,
+      accent: 0xb69a65,
+      collar: 0xe8e5d9,
+      sash: 0x5a503e,
+      trousers: 0x3c4640,
+      boots: 0x282f2b,
+      skin: 0xcdaa85,
+      hair: 0xd4d0c3,
+      hairPin: 0x99805c,
+      eye: 0x343a34,
+      mouth: 0x75544d,
+      outline: 0x3b403b,
+      strap: 0x5f4d3c,
+      satchel: 0x7f6b50,
+      pouchFlap: 0x504331,
+    },
+  },
+  child: {
+    x: 1150,
+    y: 775,
+    scale: 0.78,
+    badge: 0xb07a3e,
+    palette: {
+      robe: 0xb68845,
+      robeDark: 0x7e5b32,
+      robeLight: 0xd0aa66,
+      accent: 0x527455,
+      collar: 0xf0dfbd,
+      sash: 0x5e4730,
+      trousers: 0x3b5140,
+      boots: 0x29312a,
+      skin: 0xe0be99,
+      hair: 0x322b24,
+      hairPin: 0x77a06d,
+      eye: 0x2d332c,
+      mouth: 0x9a6658,
+      outline: 0x46392d,
+      strap: 0x6b4f34,
+      satchel: 0x99744d,
+      pouchFlap: 0x62492f,
+    },
+  },
+}
+
+function createCharacterFigure(scene, palette, variant = 'traveler') {
   const root = scene.add.container(0, 0)
   const shadow = scene.add.ellipse(0, 35, 53, 16, 0x26372a, 0.25)
   const body = scene.add.container(0, 0)
@@ -112,6 +315,75 @@ function createCharacterFigure(scene, palette) {
   const thread2 = scene.add.rectangle(2, 8, 1.5, 10, palette.accent).setRotation(-0.18)
   tassel.add([cord, knot, thread1, thread2])
 
+  const accessories = []
+  if (variant === 'messenger') {
+    const cap = scene.add.rectangle(0, -20, 22, 4, palette.accent)
+    const scroll = scene.add.rectangle(-23, 7, 5, 19, 0xe5d3a7).setRotation(0.28)
+    const scrollBand = scene.add.rectangle(-23, 7, 6, 3, palette.sash).setRotation(0.28)
+    head.add(cap)
+    accessories.push(scroll, scrollBand)
+  }
+  if (variant === 'swordsman') {
+    const sheath = scene.add.rectangle(20, 7, 5, 51, 0x303b3b).setRotation(-0.48)
+    const swordGuard = scene.add.rectangle(13, -14, 14, 3, palette.accent).setRotation(-0.48)
+    const hilt = scene.add.rectangle(9, -21, 4, 15, 0x4d3a2d).setRotation(-0.48)
+    const ribbon = scene.add.rectangle(-16, -51, 14, 3, palette.accent).setRotation(-0.28)
+    head.add(ribbon)
+    accessories.push(sheath, swordGuard, hilt)
+  }
+  if (variant === 'elder') {
+    const cane = scene.add.rectangle(25, 10, 4, 55, 0x6d5137)
+    const caneTop = scene.add.circle(25, -18, 5, 0x8b6846)
+    const beard = scene.add.graphics()
+    beard.fillStyle(palette.hair)
+    beard.fillTriangle(-7, 12, 7, 12, 0, 29)
+    head.add(beard)
+    accessories.push(cane, caneTop)
+  }
+  if (variant === 'mysterious') {
+    const mask = scene.add.rectangle(0, 9, 18, 6, 0x343b49)
+    const clasp = scene.add.circle(0, -13, 3, palette.accent)
+    head.add([mask, clasp])
+  }
+  if (variant === 'storyteller') {
+    const hat = scene.add.ellipse(0, -22, 31, 7, 0x44392c)
+    const hatTop = scene.add.ellipse(0, -26, 19, 10, 0x5d4a35)
+    const fan = scene.add.graphics()
+    fan.fillStyle(0xd7c69b)
+    fan.fillTriangle(-21, 5, -35, -14, -8, -10)
+    fan.lineStyle(1, 0x715e43, 0.7)
+    fan.lineBetween(-21, 5, -32, -12)
+    fan.lineBetween(-21, 5, -23, -13)
+    fan.lineBetween(-21, 5, -12, -10)
+    head.add([hat, hatTop])
+    accessories.push(fan)
+  }
+  if (variant === 'doctor') {
+    const box = scene.add.rectangle(-24, 9, 22, 18, 0x82694b).setStrokeStyle(1.4, 0x4d4337)
+    const boxBand = scene.add.rectangle(-24, 5, 22, 4, 0xd8c597)
+    const crossV = scene.add.rectangle(-24, 12, 2.5, 7, 0x596f64)
+    const crossH = scene.add.rectangle(-24, 12, 7, 2.5, 0x596f64)
+    accessories.push(box, boxBand, crossV, crossH)
+  }
+  if (variant === 'master') {
+    const staff = scene.add.rectangle(25, 5, 4, 63, 0x6b5238)
+    const staffTop = scene.add.circle(25, -28, 6, 0x8c7049)
+    const beard = scene.add.graphics()
+    beard.fillStyle(0xd7d4ca)
+    beard.fillTriangle(-8, 12, 8, 12, 0, 34)
+    head.add(beard)
+    accessories.push(staff, staffTop)
+  }
+  if (variant === 'child') {
+    const scarf = scene.add.rectangle(0, -14, 25, 5, palette.accent)
+    const basket = scene.add.container(22, 12)
+    const basketBody = scene.add.rectangle(0, 5, 20, 13, 0x8b673f)
+    const basketRim = scene.add.rectangle(0, -2, 22, 4, 0x5f452d)
+    const herb = scene.add.circle(-4, -7, 4, 0x66834f)
+    basket.add([basketBody, basketRim, herb])
+    accessories.push(scarf, basket)
+  }
+
   body.add([
     leftLeg,
     rightLeg,
@@ -124,6 +396,7 @@ function createCharacterFigure(scene, palette) {
     satchel,
     head,
     tassel,
+    ...accessories,
   ])
   root.add([shadow, body])
   return { root, body, leftLeg, rightLeg, leftArm, rightArm }
@@ -150,7 +423,7 @@ export class HerbWorldScene extends Phaser.Scene {
     this.createDecor()
     this.createHouse()
     this.createGarden()
-    this.createNpc()
+    this.createNpcs()
     this.createPlayer()
     this.setupInput()
 
@@ -309,36 +582,34 @@ export class HerbWorldScene extends Phaser.Scene {
     }
   }
 
-  createNpc() {
-    this.npc = this.add.container(1265, 690)
-    const traveler = createCharacterFigure(this, {
-      robe: 0x9a5745,
-      robeDark: 0x6f392f,
-      robeLight: 0xb86d56,
-      accent: 0xd8bb78,
-      collar: 0xd8c9a5,
-      sash: 0x563a2d,
-      trousers: 0x35453b,
-      boots: 0x2b3029,
-      skin: 0xd7ae83,
-      hair: 0x272622,
-      hairPin: 0xc89d61,
-      eye: 0x2b3029,
-      mouth: 0x7b4f45,
-      outline: 0x2e332b,
-      strap: 0x5a4536,
-      satchel: 0x8b6845,
-      pouchFlap: 0x5d4734,
-    })
-    traveler.root.setScale(0.94)
-    this.npcLabel = this.add.text(0, -67, '顾', {
-      fontFamily: 'DM Mono, monospace',
-      fontSize: '10px',
-      color: '#fff4d7',
-      backgroundColor: '#9d4833',
-      padding: { x: 7, y: 5 },
-    }).setOrigin(0.5)
-    this.npc.add([traveler.root, this.npcLabel])
+  createNpcs() {
+    this.npcViews = new Map()
+    for (const patient of patients) {
+      const visual = NPC_VISUALS[patient.model]
+      if (!visual) continue
+      const character = createCharacterFigure(this, visual.palette, patient.model)
+      character.root.setScale(visual.scale)
+      const label = this.add.text(0, -69, patient.portrait, {
+        fontFamily: 'DM Mono, monospace',
+        fontSize: '10px',
+        color: '#fff4d7',
+        backgroundColor: `#${visual.badge.toString(16).padStart(6, '0')}`,
+        padding: { x: 7, y: 5 },
+      }).setOrigin(0.5)
+      const hitArea = this.add
+        .rectangle(0, -7, 60, 106, 0x000000, 0)
+        .setInteractive({ useHandCursor: true })
+      const container = this.add.container(visual.x, visual.y)
+      container.add([character.root, label, hitArea])
+      container.setDepth(10 + visual.y * 0.001)
+      hitArea.on('pointerdown', () => this.activateNpc(patient.id))
+      this.npcViews.set(patient.id, {
+        container,
+        label,
+        x: visual.x,
+        y: visual.y,
+      })
+    }
   }
 
   createPlayer() {
@@ -417,6 +688,32 @@ export class HerbWorldScene extends Phaser.Scene {
     if (distance <= 140) this.callbacks.onInteract?.(this.getPlotTarget(view))
   }
 
+  getNpcTarget(patientId) {
+    const patient = patients.find((item) => item.id === patientId)
+    const view = this.npcViews.get(patientId)
+    if (!patient || !view) return null
+    return {
+      type: 'npc',
+      patientId,
+      x: view.x,
+      y: view.y,
+      label: `与${patient.name}交谈`,
+    }
+  }
+
+  activateNpc(patientId) {
+    if (this.modalOpen || !this.player) return
+    const target = this.getNpcTarget(patientId)
+    if (!target || !this.npcViews.get(patientId).container.visible) return
+    const distance = Phaser.Math.Distance.Between(
+      this.player.x,
+      this.player.y,
+      target.x,
+      target.y,
+    )
+    if (distance <= 125) this.callbacks.onInteract?.(target)
+  }
+
   setupInput() {
     this.input.keyboard.addCapture([
       Phaser.Input.Keyboard.KeyCodes.W,
@@ -467,14 +764,15 @@ export class HerbWorldScene extends Phaser.Scene {
       )
     })
 
-    const patient = patients.find(
-      (item) =>
-        item.day <= state.day &&
-        item.id === state.selectedCase &&
-        !state.completedCases[item.id],
-    )
-    this.npc?.setVisible(Boolean(patient))
-    if (patient) this.npcLabel?.setText(patient.portrait)
+    this.npcViews?.forEach((view, patientId) => {
+      const patient = patients.find((item) => item.id === patientId)
+      const visible =
+        patient &&
+        patient.day <= state.day &&
+        !state.completedCases[patient.id]
+      view.container.setVisible(Boolean(visible))
+      if (visible) view.label.setText(patient.portrait)
+    })
 
     if (this.player) {
       this.nearbyKey = ''
@@ -534,13 +832,8 @@ export class HerbWorldScene extends Phaser.Scene {
     for (const view of this.plotViews) {
       candidates.push(this.getPlotTarget(view))
     }
-    if (this.npc?.visible) {
-      candidates.push({
-        type: 'npc',
-        x: this.npc.x,
-        y: this.npc.y,
-        label: '与来客交谈',
-      })
+    for (const [patientId, view] of this.npcViews) {
+      if (view.container.visible) candidates.push(this.getNpcTarget(patientId))
     }
     candidates.push({
       type: 'door',
@@ -570,7 +863,9 @@ export class HerbWorldScene extends Phaser.Scene {
       )
     })
 
-    const key = nearest ? `${nearest.type}-${nearest.id || ''}` : ''
+    const key = nearest
+      ? `${nearest.type}-${nearest.id ?? nearest.patientId ?? ''}`
+      : ''
     if (key !== this.nearbyKey) {
       this.nearbyKey = key
       this.nearby = nearest
