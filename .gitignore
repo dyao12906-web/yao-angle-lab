@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+
+# Local browser and visual test artifacts
+.edge-test
+*.png
+!public/angle-lab-preview.png
+!public/greyline-preview.png
+!public/herb-jianghu-preview.png
+.netlify
+outputs/
+workbooks/

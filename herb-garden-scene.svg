@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8c2a5"/>
+      <stop offset=".45" stop-color="#d4ccb4"/>
+      <stop offset="1" stop-color="#c8b78f"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d7150"/>
+      <stop offset="1" stop-color="#6f573e"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1260" cy="150" r="92" fill="#ede0bc" opacity=".7"/>
+  <path d="M0 310 220 112l190 163 170-132 235 185L1030 95l220 205 160-103 190 133v570H0Z" fill="#687961" opacity=".45"/>
+  <path d="M0 365 210 210l210 140 180-110 250 174L1060 190l260 184 140-65 140 78v513H0Z" fill="#52624f" opacity=".38"/>
+  <path d="M0 500c270-86 450-65 700-12 290 61 520 82 900-8v420H0Z" fill="#536a4d"/>
+  <path d="M0 594c280-73 482-40 750 22 256 59 545 47 850-51v335H0Z" fill="#6b805d"/>
+  <path d="M615 900c0-130 45-222 178-260 126-36 256 16 326 96 69 78 90 116 114 164H615Z" fill="#b69b70" opacity=".62"/>
+  <path d="M705 900c18-106 54-183 137-224 96-47 208-10 264 66 40 54 59 104 70 158H705Z" fill="#d1b98e" opacity=".72"/>
+  <g fill="#384b3a">
+    <path d="M1044 287h346v216h-34v-180h-278v180h-34Z"/>
+    <path d="M1012 302 1218 171l205 131-28 27-177-112-178 112Z"/>
+    <rect x="1080" y="350" width="272" height="153" fill="#dfd1ae"/>
+    <rect x="1191" y="387" width="72" height="116" fill="#724f38"/>
+    <rect x="1102" y="383" width="64" height="50" fill="#8aa28a"/>
+    <rect x="1274" y="383" width="56" height="50" fill="#8aa28a"/>
+  </g>
+  <g fill="#2f4934">
+    <circle cx="180" cy="470" r="88"/>
+    <circle cx="277" cy="508" r="61"/>
+    <circle cx="1393" cy="553" r="94"/>
+    <circle cx="1491" cy="594" r="62"/>
+    <rect x="173" y="491" width="16" height="185"/>
+    <rect x="1382" y="571" width="18" height="160"/>
+  </g>
+  <g fill="#789265" opacity=".75">
+    <circle cx="196" cy="438" r="56"/>
+    <circle cx="1370" cy="519" r="62"/>
+  </g>
+  <path d="M170 900c106-151 170-312 239-438 50-91 121-92 164-12 61 112 124 284 207 450Z" fill="#bda57d" opacity=".35"/>
+  <g opacity=".28" fill="#f2ead4">
+    <circle cx="90" cy="160" r="4"/>
+    <circle cx="340" cy="130" r="3"/>
+    <circle cx="517" cy="182" r="5"/>
+    <circle cx="890" cy="145" r="3"/>
+    <circle cx="985" cy="240" r="4"/>
+  </g>
+</svg>
