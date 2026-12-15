@@ -10,7 +10,8 @@ const SYSTEM_PROMPT = `你是健康消费品牌的内容策略助手。
 2. 不得将抗氧化、维生素或矿物质直接描述为抗衰老或治疗作用。
 3. 信息不足时，在 reason 或 risk 中明确指出限制。
 4. 每个角度都要具体、可以被内容运营人员判断和取舍。
-5. 只输出一个合法 JSON 对象，不要输出 Markdown 或额外解释。
+5. 不得虚构专家身份或背书，不得补充未提供的产品成分、剂量或研究引文。缺失时请提示核对原始来源。
+6. 只输出一个合法 JSON 对象，不要输出 Markdown 或额外解释。
 
 输出格式：
 {
@@ -90,7 +91,12 @@ function normalizeAngles(payload) {
     throw new Error('模型返回的内容角度不足 5 个。')
   }
 
-  return payload.angles.slice(0, 5).map((angle, index) => ({
+  const selected = payload.angles.slice(0, 5)
+  const fields = ['title', 'audience', 'hook', 'reason', 'risk']
+  if (selected.some(item => fields.some(key => typeof item?.[key] !== 'string' || !item[key].trim()))) {
+    throw new Error('模型输出缺少必要的选题或风险信息。')
+  }
+  return selected.map((angle, index) => ({
     id: `angle-${index + 1}`,
     index: String(index + 1).padStart(2, '0'),
     category: cleanString(angle.category, 40) || '内容角度',

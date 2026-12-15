@@ -53,7 +53,7 @@ function Arrow() {
 
 function HomeLink() {
   return (
-    <a className="g3-home" href="/">
+    <a className="g3-home" href={import.meta.env.BASE_URL}>
       <span>Y</span>
       返回个人网站
     </a>

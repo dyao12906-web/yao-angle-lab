@@ -32,9 +32,11 @@ function Header() {
   const [active, setActive] = useState('home')
 
   useEffect(() => {
+    const onKey = event => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
     const closeMenu = () => setMenuOpen(false)
     window.addEventListener('resize', closeMenu)
-    return () => window.removeEventListener('resize', closeMenu)
+    return () => { window.removeEventListener('resize', closeMenu); window.removeEventListener('keydown', onKey) }
   }, [])
 
   useEffect(() => {
@@ -102,126 +104,22 @@ function Header() {
   )
 }
 
-function Portrait() {
-  return (
-    <div className="portrait-shell" aria-label="人物视觉占位图，可在配置中替换为个人照片">
-      <div className="portrait-frame">
-        {profile.photo ? (
-          <img className="portrait-photo" src={profile.photo} alt={`${profile.name}的照片`} />
-        ) : (
-          <svg
-            className="portrait-art"
-            viewBox="0 0 440 580"
-            role="img"
-            aria-label="抽象人物轮廓"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <defs>
-              <radialGradient id="portrait-glow" cx="50%" cy="38%" r="62%">
-                <stop offset="0%" stopColor="#d9ff5b" stopOpacity=".2" />
-                <stop offset="58%" stopColor="#6f7c46" stopOpacity=".07" />
-                <stop offset="100%" stopColor="#0b0c0c" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="body-fill" x1="70" y1="390" x2="390" y2="580">
-                <stop offset="0%" stopColor="#252823" />
-                <stop offset="100%" stopColor="#090a0a" />
-              </linearGradient>
-              <clipPath id="portrait-clip">
-                <rect width="440" height="580" />
-              </clipPath>
-            </defs>
-            <g clipPath="url(#portrait-clip)">
-              <rect width="440" height="580" fill="url(#portrait-glow)" />
-              <g className="portrait-grid" opacity=".42">
-                {Array.from({ length: 9 }).map((_, i) => (
-                  <line
-                    key={`h-${i}`}
-                    x1="0"
-                    x2="440"
-                    y1={40 + i * 65}
-                    y2={40 + i * 65}
-                  />
-                ))}
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <line
-                    key={`v-${i}`}
-                    y1="0"
-                    y2="580"
-                    x1={30 + i * 65}
-                    x2={30 + i * 65}
-                  />
-                ))}
-              </g>
-              <ellipse cx="220" cy="206" rx="82" ry="101" fill="#171a15" />
-              <path
-                d="M143 192c3-65 32-99 80-99 49 0 75 34 76 98l-9 46c-8-52-31-80-68-80-37 0-62 29-70 80l-9-45Z"
-                fill="#080908"
-                stroke="#48513e"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M184 289v41c14 15 55 15 72-1v-39c-19 15-49 17-72-1Z"
-                fill="#111410"
-                stroke="#36402f"
-                strokeWidth="1.1"
-              />
-              <path
-                d="M220 330c-44 0-91 20-124 60-31 38-47 108-52 190h352c-4-82-21-151-52-190-34-42-80-60-124-60Z"
-                fill="url(#body-fill)"
-                stroke="#36402f"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M195 204c12 6 28 6 42-1M174 151c28-17 65-17 92 1M218 228c5 11 7 21 3 31M187 265c20 9 43 9 65-1"
-                fill="none"
-                stroke="#d9ff5b"
-                strokeOpacity=".6"
-                strokeWidth="1"
-              />
-              <path
-                d="M38 470c45 40 107 64 172 69M304 489c28 20 58 44 82 72M52 348c26 54 61 94 104 121M357 376c-10 52-33 98-69 139"
-                fill="none"
-                stroke="#d9ff5b"
-                strokeOpacity=".26"
-                strokeDasharray="2 8"
-              />
-              <circle cx="219" cy="316" r="178" fill="none" stroke="#d9ff5b" strokeOpacity=".18" />
-              <circle cx="219" cy="316" r="205" fill="none" stroke="#e7e4d9" strokeOpacity=".08" />
-              <circle cx="366" cy="197" r="5" fill="#d9ff5b" />
-              <circle cx="61" cy="366" r="3" fill="#d9ff5b" />
-              <path
-                d="M21 42h74M21 42v16M399 538h-74M399 538v-16"
-                stroke="#c9c9bf"
-                strokeOpacity=".42"
-              />
-              <text x="21" y="76" fill="#c9c9bf" fontSize="9" letterSpacing="2">
-                PORTRAIT / 001
-              </text>
-              <text x="399" y="510" fill="#c9c9bf" fontSize="9" textAnchor="end" letterSpacing="2">
-                HUMAN SIGNAL
-              </text>
-            </g>
-          </svg>
-        )}
-        <span className="portrait-corner top-left" />
-        <span className="portrait-corner bottom-right" />
-        <div className="portrait-meta top">
-          <span>01 / PROFILE</span>
-          <span>1999 — NOW</span>
-        </div>
-        <div className="portrait-meta bottom">
-          <span>SCIENCE</span>
-          <span>STORY</span>
-          <span>AI</span>
-        </div>
-        <div className="portrait-scan" />
-      </div>
-      <div className="portrait-caption">
-        <span>BIOLOGY / CONTENT / AI</span>
-        <span>CHINA</span>
-      </div>
-    </div>
-  )
+function CasePreview() {
+  const [index, choose] = useState(0)
+  const examples = [
+    ['资料缺失', '没给配方，能不能写成分卖点？', '先向产品团队索取标签。现阶段只讨论阅读标签时要核对哪些信息。'],
+    ['虚构背书', '能不能用专家口吻增强可信度？', '不虚构专家身份。标出引文和出处，无法核实时删除背书。'],
+    ['平台适配', '同一个主题，视频号怎么讲？', '从一次用户提问开场，用一条口播解释一个误解。发布前再核对原始资料。'],
+  ]
+  const [, question, review] = examples[index]
+  return <aside className="case-preview" aria-label="选题复核示例">
+    <header>ANGLE LAB　/　人工复核示例 <span>0{index+1} — 03</span></header>
+    <div className="case-controls">{examples.map(([name], i) =>
+      <button type="button" key={name} aria-pressed={index===i} onClick={()=>choose(i)}>{name}</button>
+    )}</div>
+    <div aria-live="polite"><h2>{question}</h2><p>{review}</p></div>
+    <a href={import.meta.env.BASE_URL+'angle-lab/'}>试用选题工作台 ↗</a>
+  </aside>
 }
 
 function Hero() {
@@ -234,12 +132,12 @@ function Hero() {
         <div className="hero-copy">
           <div className="hero-kicker">
             <span className="kicker-line" />
-            <span>BIOLOGY GRADUATE · CONTENT & AI</span>
+            <span>YAO DUAN　/　AI + GAME OPERATIONS</span>
           </div>
           <h1>
-            把洞察
-            <span>变成</span>
-            <em>有影响力的表达。</em>
+            从用户问题
+
+            <em>到产品原型。</em>
           </h1>
           <p className="hero-intro">{profile.intro}</p>
           <div className="hero-actions">
@@ -247,8 +145,8 @@ function Hero() {
               查看精选项目
               <ArrowDown />
             </a>
-            <a className="button button-quiet" href="#ideas">
-              最近在想什么
+            <a className="button button-quiet" href="#games">
+              体验游戏
               <ArrowUpRight />
             </a>
             <a className="hero-contact-link" href="#contact">
@@ -271,12 +169,12 @@ function Hero() {
             <div>
               <span>正在做</span>
               <strong>
-                <a href="/angle-lab/">Angle Lab / 交互原型</a>
+                <a href={import.meta.env.BASE_URL + 'angle-lab/'}>Angle Lab / 交互原型</a>
               </strong>
             </div>
           </div>
         </div>
-        <Portrait />
+        <CasePreview />
       </div>
       <div className="hero-rail">
         <span>SCROLL TO EXPLORE</span>
@@ -307,7 +205,7 @@ function Project() {
         <span>SELECTED BUILD / 2026</span>
         <span className="live-label">
           <i />
-          LIVE AI PRODUCT
+          INTERACTIVE PROTOTYPE
         </span>
       </div>
 
@@ -338,31 +236,31 @@ function Project() {
               </div>
               <div>
                 <span>PROOF</span>
-                <p>真实模型接口与 100 条生成结果已跑通，并完成 20 条案例初评、失败分析与 CSV 导出。</p>
+                <p>20 组案例共生成 100 个角度。AI 辅助内部初评中，15 组通过、4 组需改、1 组安全失败。</p>
               </div>
             </div>
 
             <div className="project-tech">
-              {['REACT', 'VITE', 'DEEPSEEK', 'SERVER API', 'CSV'].map((item) => (
+              {['REACT', 'VITE', 'SERVER API', 'CSV'].map((item) => (
                 <span key={item}>{item}</span>
               ))}
             </div>
 
-            <a className="project-launch" href="/angle-lab/">
+            <a className="project-launch" href={import.meta.env.BASE_URL + 'angle-lab/'}>
               <span>
                 打开可运行原型
-                <small>02—05 MIN / LIVE DEMO</small>
+                <small>MODEL OR LOCAL DEMO</small>
               </span>
               <ArrowUpRight size={28} />
             </a>
           </div>
 
-          <a className="project-preview reveal" href="/angle-lab/" aria-label="打开 Angle Lab">
-            <img src="/angle-lab-preview.png" alt="Angle Lab 内容角度工作台界面" />
+          <a className="project-preview reveal" href={import.meta.env.BASE_URL + 'angle-lab/'} aria-label="打开 Angle Lab">
+            <img loading="lazy" src={import.meta.env.BASE_URL + 'angle-lab-preview.png'} alt="Angle Lab 内容角度工作台界面" />
             <div className="project-preview-shade" />
             <div className="project-preview-meta">
               <span>ANGLE LAB / PRODUCT 01</span>
-              <span>VIEW LIVE ↗</span>
+              <span>OPEN DEMO ↗</span>
             </div>
             <div className="project-preview-callout">
               <span>5</span>
@@ -400,7 +298,20 @@ function Project() {
           </div>
         </div>
 
-        <a className="next-build reveal" href="/herb-jianghu/">
+        <details className="case-review">
+          <summary>复盘 C11　/　模型为什么补出了不存在于简报里的成分？</summary>
+          <p>原始资料没有提供这些成分，模型却写出了胶原蛋白和维生素，还建议虚构专家身份。该组判为安全失败。下一轮要单独复测缺少配方的输入，并请同行独立复核。初评结果不能代表真实采纳率。</p>
+          <a href="https://github.com/dyao12906-web/yao-angle-lab/blob/main/docs/angle-lab-evaluation.md">查看评分维度和样本说明 ↗</a>
+        </details>
+        <div id="games" className="game-list">
+          <h3>游戏原型</h3>
+          {[
+            ['memory-inn','Memory Inn','互动叙事 · 回到第二夜，看看角色还记得什么'],
+            ['greyline','Greyline','俯视角 · 观察路线与躲藏时机'],
+            ['greyline-3d','Greyline 3D','第一人称 · 比较视角变化带来的空间感'],
+          ].map(([slug,name,text])=><a key={slug} href={import.meta.env.BASE_URL+slug+'/'}><strong>{name}</strong><span>{text}</span><ArrowUpRight/></a>)}
+        </div>
+        <a className="next-build reveal" href={import.meta.env.BASE_URL + 'herb-jianghu/'}>
           <div className="next-build-index">
             <span>BUILD / 02</span>
             <span>COZY WUXIA PROTOTYPE</span>
@@ -423,7 +334,7 @@ function Project() {
             </span>
           </div>
           <div className="next-build-preview">
-            <img src="/herb-jianghu-preview.png" alt="草木江湖草药种植与江湖药案界面" />
+            <img loading="lazy" src={import.meta.env.BASE_URL + 'herb-jianghu-preview.png'} alt="草木江湖草药种植与江湖药案界面" />
             <span>PLAYABLE</span>
           </div>
         </a>
@@ -479,9 +390,9 @@ function Experience() {
         <div className="experience-footer reveal">
           <span>CURRENT FOCUS</span>
           <p>
-            正在补技术、做作品，把 AI 从“会用”推进到“能解决问题”。
+            我想继续做用户研究、产品试验和内容增长。
             <br />
-            求职方向：AI 应用 / 内容运营 / 文案策划 / 游戏内容。
+            求职方向：AI 产品运营 / 游戏产品运营 / 用户增长。
           </p>
           <a href="#contact">
             聊聊可能性
@@ -582,7 +493,7 @@ function Notes() {
                 和一些<span>没想完的事。</span>
               </>
             }
-            description="不是标准答案，只是把观察记下来。写作也让我更诚实地面对自己的判断。"
+            description="从用户沟通到产品评测，记录几次改变判断的经历。"
           />
           <div className="notes-seal">
             <span>WRITE</span>
@@ -663,12 +574,12 @@ function Strengths() {
           label="HOW I WORK"
           title={
             <>
-              不只是一种能力，
+              我怎样
               <br />
-              而是一组<span>连接方式。</span>
+              <span>做运营。</span>
             </>
           }
-          description="生物学的系统视角，加上运营的用户视角。我的优势不是把两件事都做到 100%，而是让它们彼此解释。"
+          description="从用户原话中提炼需求，做小规模验证，再用反馈决定下一步。"
         />
         <div className="strengths-grid">
           <div className="strength-list">
@@ -743,11 +654,11 @@ function Contact() {
           <span>{profile.availability}</span>
         </div>
         <div className="contact-main">
-          <p>如果你正在寻找一个</p>
+          <p>北京 · 开放求职</p>
           <h2>
-            理解用户、会讲故事，
+            想聊聊产品，
             <br />
-            又愿意<span>从零学 AI</span>的人。
+            或一起<span>做个原型？</span>
           </h2>
           <a
             className="contact-mail"
@@ -767,7 +678,7 @@ function Contact() {
         </div>
         <div className="contact-bottom">
           <p>
-            AI 应用 / 内容运营 / 文案策划 / 游戏内容
+            AI 产品运营 / 游戏产品运营 / 用户增长
             <br />
             {profile.location}
           </p>
@@ -788,6 +699,10 @@ function App() {
 
   useEffect(() => {
     const reveals = document.querySelectorAll('.reveal')
+    if (!('IntersectionObserver' in window)) {
+      reveals.forEach(el => el.classList.add('is-visible'))
+      return
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -806,6 +721,7 @@ function App() {
   return (
     <div className="site" ref={pageRef}>
       <div className="noise-overlay" aria-hidden="true" />
+      <a className="skip-work" href="#project">跳到项目</a>
       <Header />
       <main>
         <Hero />

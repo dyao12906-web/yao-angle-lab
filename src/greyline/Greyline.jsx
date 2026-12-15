@@ -37,7 +37,7 @@ function Arrow() {
 
 function HomeButton() {
   return (
-    <a className="grey-home" href="/">
+    <a className="grey-home" href={import.meta.env.BASE_URL}>
       <span className="grey-home-mark">Y</span>
       <span>返回个人网站</span>
     </a>

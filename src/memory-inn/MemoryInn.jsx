@@ -153,7 +153,7 @@ function WardenPortrait({ speaking = false }) {
 function Header({ onHome, apiMode, chapter = 1 }) {
   return (
     <header className="memory-header">
-      <a className="memory-brand" href="/">
+      <a className="memory-brand" href={import.meta.env.BASE_URL}>
         <span className="memory-brand-mark">M</span>
         <span>
           <strong>MEMORY INN</strong>
@@ -551,7 +551,7 @@ function MemoryInn() {
   }, [session])
 
   const goHome = () => {
-    window.location.href = '/'
+    window.location.href = import.meta.env.BASE_URL
   }
 
   const startNew = () => {

@@ -384,7 +384,7 @@ function GardenGame() {
   return (
     <div className="herb-page">
       <header className="herb-header">
-        <a className="herb-brand" href="/">
+        <a className="herb-brand" href={import.meta.env.BASE_URL}>
           <span>草</span>
           <div>
             <strong>草木江湖</strong>
@@ -585,7 +585,7 @@ function GardenGame() {
       <footer className="herb-footer">
         <span>草木江湖 / PROTOTYPE 01</span>
         <span>虚构草药与人物，不构成现实用药建议</span>
-        <a href="/">返回个人网站 ↑</a>
+        <a href={import.meta.env.BASE_URL}>返回个人网站 ↑</a>
       </footer>
     </div>
   )

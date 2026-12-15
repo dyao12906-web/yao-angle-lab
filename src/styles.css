@@ -2529,3 +2529,38 @@ a.contact-channel:hover strong {
     transform: none;
   }
 }
+
+/* Portfolio case notes */
+.skip-work{position:fixed;top:-6rem;left:1rem;z-index:200;background:var(--lime);color:#111;padding:1rem}
+.skip-work:focus{top:1rem}
+.site :focus-visible{outline:2px solid var(--lime);outline-offset:5px}
+.site section[id],#games{scroll-margin-top:100px}
+.hero h1{font-size:clamp(52px,6.4vw,108px);line-height:1.16}
+.hero h1 em{width:auto}
+.case-preview{min-width:0;padding:clamp(20px,3vw,48px);border:1px solid #41483a;background:radial-gradient(ellipse at top right,#263022,transparent 68%),#101311;box-shadow:0 22px 72px #0004}
+.case-preview header,.case-controls,.game-list a{display:flex;align-items:center;gap:12px}
+.case-preview header{justify-content:space-between;font:12px var(--font-mono);color:var(--lime);flex-wrap:wrap}
+.case-controls{margin:32px 0;gap:6px;flex-wrap:wrap}
+.case-controls button{background:none;cursor:pointer;color:#c2c9bc;font-size:13px;border:1px solid #50594a;padding:10px}
+.case-controls button[aria-pressed=true]{color:#101311;background:var(--lime);border-color:var(--lime)}
+.case-preview h2{font:500 clamp(25px,2.25vw,41px)/1.42 var(--font-sans);min-height:2.84em;text-wrap:balance}
+.case-preview p,.case-review p{font-size:16px;line-height:1.85;color:#c7cbbf;margin:20px 0 32px}
+.case-preview p{min-height:5.55em}
+.case-preview a,.case-review a,.game-list a:hover{color:var(--lime)}
+.case-review{padding:24px 0;color:var(--paper);line-height:1.7;border-bottom:1px solid var(--line)}
+.case-review summary{cursor:pointer}
+.case-review p{max-width:760px}
+.game-list{margin:70px 0 0;color:var(--paper)}
+.game-list h3{font-size:32px;margin-bottom:24px}
+.game-list a{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 2fr auto}
+.game-list strong{font-size:clamp(18px,2vw,30px)}
+.game-list span{color:#bec2b7;line-height:1.7}
+@media(max-width:760px){
+ .hero h1{font-size:clamp(36px,12vw,70px)}
+ .hero-copy,.hero-content{min-width:0}
+ .case-preview p,.case-preview h2{min-height:0}
+ .game-list a{grid-template-columns:1fr auto}
+ .game-list span{grid-column:1/-1;grid-row:2}
+ .case-controls button{font-size:12px;padding:9px 7px}
+}
+@media(prefers-reduced-motion:reduce){.site .reveal{opacity:1;transform:none;transition:none}}

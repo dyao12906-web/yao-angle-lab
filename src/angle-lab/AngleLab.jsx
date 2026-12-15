@@ -38,7 +38,7 @@ const Spark = () => (
 function LabHeader() {
   return (
     <header className="lab-header">
-      <a className="lab-brand" href="/">
+      <a className="lab-brand" href={import.meta.env.BASE_URL}>
         <span className="lab-brand-mark">Y</span>
         <span>
           <strong>姚端</strong>
@@ -49,7 +49,7 @@ function LabHeader() {
         <span>ANGLE LAB</span>
         <span>PROTOTYPE / 01</span>
       </div>
-      <a className="lab-back" href="/">
+      <a className="lab-back" href={import.meta.env.BASE_URL}>
         <ArrowLeft />
         返回个人网站
       </a>
@@ -311,7 +311,7 @@ function Results({
       <div className="review-toolbar">
         <div>
           <span>HUMAN REVIEW</span>
-          <p>先判断结果是否值得使用，再保存为一条测试记录。</p>
+          <p>可保留或淘汰单个选题。仅本机保留最近 100 次记录，请定期导出。</p>
         </div>
         <div className="review-actions">
           <button type="button" disabled={!savedCount} onClick={onExport}>
@@ -343,10 +343,10 @@ function Results({
       <div className="evidence-panel">
         <div className="evidence-heading">
           <span>DATA BOUNDARY / 资料边界</span>
-          <strong>资料不足，不能得出功效结论。</strong>
+          <strong>发布前，请对照原始资料复核。</strong>
         </div>
         <p>
-          当前简报没有提供以下信息，因此结果只用于选题方向判断，不用于发布功效承诺。
+          以下是固定核查清单。请逐项确认简报和原始来源能否支持生成的内容。
         </p>
         <div className="evidence-tags">
           {evidenceGaps.map((gap, index) => (
@@ -363,19 +363,11 @@ function Results({
 function BuildNote({ apiConnected }) {
   return (
     <section className="build-note">
-      <div>
-        <span>BUILD NOTE / 01</span>
-        <h2>先把判断流程做对，再接 AI。</h2>
-      </div>
-      <p>
-        当前版本验证输入字段、输出结构、平台适配和人工反馈。下一步才是接入服务端
-        API，让同样的界面返回真实模型结果。
-      </p>
+      <div><span>FIELD TEST / 20 CASES</span><h2>哪些信息还需要人来核实？</h2></div>
+      <p>20 组案例经 AI 辅助初评，15 组通过、4 组需修改、1 组安全失败。失败样本擅自补入了配方成分。请按原始材料核对成分、剂量和引文。初评未经过独立复核。</p>
       <div className="build-steps">
-        <span className="is-done">01 本地交互</span>
-        <span className={apiConnected ? 'is-done' : ''}>02 API 接口</span>
-        <span>03 质量评测</span>
-        <span>04 公开部署</span>
+        <span className="is-done">{apiConnected ? '本次为模型输出' : '本次为本地示例'}</span>
+        <a href="https://github.com/dyao12906-web/yao-angle-lab/blob/main/docs/angle-lab-evaluation.md">阅读评测记录 ↗</a>
       </div>
     </section>
   )
@@ -410,6 +402,7 @@ function AngleLab() {
     let nextNotice = ''
 
     try {
+      if (import.meta.env.BASE_URL !== '/') throw new Error('static')
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -421,6 +414,7 @@ function AngleLab() {
         throw new Error(payload.error || 'AI 生成失败。')
       }
 
+      if (!Array.isArray(payload.angles) || payload.angles.length !== 5) throw new Error('invalid')
       const platformInfo = getPlatformDetails(brief.platform)
       nextAngles = payload.angles.map((angle) => ({
         ...angle,
@@ -433,7 +427,9 @@ function AngleLab() {
       nextAngles = createSampleAngles(brief)
       nextMode = 'fallback'
       nextNotice =
-        error?.message === '尚未配置 AI_API_KEY。'
+        error?.message === 'static'
+          ? '此静态站仅提供本地示例。真实模型请使用主站。'
+          : error?.message === '尚未配置 AI_API_KEY。'
           ? '尚未配置密钥，本次使用本地示例数据。'
           : 'AI 接口暂不可用，本次使用本地示例数据。'
     }
@@ -464,9 +460,13 @@ function AngleLab() {
         feedback: feedback[angle.id] || '',
       })),
     }
-    const records = saveEvaluationRecord(record)
-    setSavedCount(records.length)
-    setSavedThisRun(true)
+    try {
+      const records = saveEvaluationRecord(record)
+      setSavedCount(records.length)
+      setSavedThisRun(true)
+    } catch {
+      setResultNotice('浏览器存储不可用，本次未保存。请检查本地存储空间。')
+    }
   }
 
   const exportEvaluations = () => {
@@ -493,12 +493,13 @@ function AngleLab() {
           <div className="lab-hero-side">
             <p>
               面向健康消费品牌内容运营者的选题与风险检查工具。输入用户问题，
-              得到可以被讨论、取舍和验证的内容方向。
+              得到五个备选角度。只填写公开资料，请勿输入个人信息或客户记录。
+              {import.meta.env.BASE_URL !== '/' && <a href="https://yao-angle-lab.netlify.app/angle-lab/"> 前往主站 ↗</a>}
             </p>
             <div className="hero-status-grid">
               <div>
                 <span>VERSION</span>
-                <strong>0.1 / LOCAL</strong>
+                <strong>0.2 / REVIEW</strong>
               </div>
               <div>
                 <span>RISK MODE</span>
@@ -523,7 +524,7 @@ function AngleLab() {
             angles={angles}
             brief={submittedBrief}
             feedback={feedback}
-            setFeedback={setFeedback}
+            setFeedback={(value) => { setFeedback(value); setSavedThisRun(false) }}
             status={status}
             resultMode={resultMode}
             resultNotice={resultNotice}
@@ -540,7 +541,7 @@ function AngleLab() {
       <footer className="lab-footer">
         <span>ANGLE LAB / BY YAO</span>
         <span>BIOLOGY · CONTENT · AI</span>
-        <a href="/">RETURN TO PROFILE ↑</a>
+        <a href={import.meta.env.BASE_URL}>RETURN TO PROFILE ↑</a>
       </footer>
     </div>
   )
