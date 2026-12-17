@@ -263,6 +263,8 @@ function Results({
   status,
   resultMode,
   resultNotice,
+  checks,
+  onCheck,
   savedCount,
   savedThisRun,
   onSave,
@@ -311,7 +313,7 @@ function Results({
       <div className="review-toolbar">
         <div>
           <span>HUMAN REVIEW</span>
-          <p>可保留或淘汰单个选题。仅本机保留最近 100 次记录，请定期导出。</p>
+          <p>记录选题取舍和下方资料复核状态。仅本机保留最近 100 次快照。</p>
         </div>
         <div className="review-actions">
           <button type="button" disabled={!savedCount} onClick={onExport}>
@@ -346,15 +348,26 @@ function Results({
           <strong>发布前，请对照原始资料复核。</strong>
         </div>
         <p>
-          以下是固定核查清单。请逐项确认简报和原始来源能否支持生成的内容。
+          对照本次提交的资料逐项标记。状态随评测保存并导出，重新生成后清空。选题保留不代表可以发布。
         </p>
-        <div className="evidence-tags">
-          {evidenceGaps.map((gap, index) => (
-            <span key={gap}>
-              0{index + 1} {gap}
-            </span>
+        <details className="review-source">
+          <summary>查看本次提交的参考资料</summary>
+          <p>{brief.source}</p>
+        </details>
+        <div className="review-checks">
+          {evidenceGaps.map(gap => (
+            <label key={gap}>{gap}
+              <select disabled={status === 'loading'} value={checks[gap] || '未复核'}
+                onChange={event => onCheck(gap, event.target.value)}>
+                {['未复核','有依据','依据不足','不涉及'].map(item => <option key={item}>{item}</option>)}
+              </select>
+            </label>
           ))}
         </div>
+        <strong className="review-summary">
+          待复核 {evidenceGaps.filter(gap => !checks[gap] || checks[gap] === '未复核').length} 项
+         　·　依据不足 {evidenceGaps.filter(gap => checks[gap] === '依据不足').length} 项
+        </strong>
       </div>
     </section>
   )
@@ -381,6 +394,7 @@ function AngleLab() {
   const [status, setStatus] = useState('ready')
   const [resultMode, setResultMode] = useState('demo')
   const [resultNotice, setResultNotice] = useState('')
+  const [checks, setChecks] = useState({})
   const [savedCount, setSavedCount] = useState(0)
   const [savedThisRun, setSavedThisRun] = useState(false)
 
@@ -395,6 +409,10 @@ function AngleLab() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (Object.values(brief).some(value => !value.trim())) {
+      setResultNotice('请补齐简报，不能只输入空格。当前仍显示上次结果。')
+      return
+    }
     setStatus('loading')
 
     let nextAngles
@@ -407,6 +425,7 @@ function AngleLab() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ brief }),
+        signal: AbortSignal.timeout(42000),
       })
       const payload = await response.json()
 
@@ -442,6 +461,7 @@ function AngleLab() {
 
     setAngles(nextAngles)
     setSubmittedBrief({ ...brief })
+    setChecks({})
     setFeedback({})
     setResultMode(nextMode)
     setResultNotice(nextNotice)
@@ -451,7 +471,8 @@ function AngleLab() {
 
   const saveCurrentEvaluation = () => {
     const record = {
-      id: crypto.randomUUID(),
+      id: globalThis.crypto?.randomUUID?.() ?? String(Date.now()),
+      checks: { ...checks },
       savedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
       mode: resultMode,
       brief: { ...submittedBrief },
@@ -499,7 +520,7 @@ function AngleLab() {
             <div className="hero-status-grid">
               <div>
                 <span>VERSION</span>
-                <strong>0.2 / REVIEW</strong>
+                <strong>0.3 / REVIEW</strong>
               </div>
               <div>
                 <span>RISK MODE</span>
@@ -521,6 +542,11 @@ function AngleLab() {
             />
           </aside>
           <Results
+            checks={checks}
+            onCheck={(key, value) => {
+              setChecks(prev => ({ ...prev, [key]: value }))
+              setSavedThisRun(false)
+            }}
             angles={angles}
             brief={submittedBrief}
             feedback={feedback}

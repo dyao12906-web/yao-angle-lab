@@ -132,7 +132,7 @@ function Hero() {
         <div className="hero-copy">
           <div className="hero-kicker">
             <span className="kicker-line" />
-            <span>YAO DUAN　/　AI + GAME OPERATIONS</span>
+            <span>YAO DUAN　/　PRODUCT OPERATIONS</span>
           </div>
           <h1>
             从用户问题
@@ -145,8 +145,8 @@ function Hero() {
               查看精选项目
               <ArrowDown />
             </a>
-            <a className="button button-quiet" href="#games">
-              体验游戏
+            <a className="button button-quiet" href={import.meta.env.BASE_URL + 'gamepulse/'}>
+              看用户研究
               <ArrowUpRight />
             </a>
             <a className="hero-contact-link" href="#contact">
@@ -155,7 +155,7 @@ function Hero() {
           </div>
           <div className="hero-facts">
             <div>
-              <span>基于</span>
+              <span>教育</span>
               <strong>{profile.education}</strong>
             </div>
             <div>
@@ -303,6 +303,12 @@ function Project() {
           <p>原始资料没有提供这些成分，模型却写出了胶原蛋白和维生素，还建议虚构专家身份。该组判为安全失败。下一轮要单独复测缺少配方的输入，并请同行独立复核。初评结果不能代表真实采纳率。</p>
           <a href="https://github.com/dyao12906-web/yao-angle-lab/blob/main/docs/angle-lab-evaluation.md">查看评分维度和样本说明 ↗</a>
         </details>
+        <a className="pulse-feature" href={import.meta.env.BASE_URL + 'gamepulse/'}>
+          <span>02　/　GAMEPULSE　 ·　用户研究</span>
+          <h3>高星评价里，藏着哪些新手困难？</h3>
+          <p>从两款策略手游的 707 条同期评论中，找出仅凭星级容易漏掉的反馈。切换样本、比较主题，再算一算同盟能带多少新人。</p>
+          <strong>查看研究与带教试点　↗</strong>
+        </a>
         <div id="games" className="game-list">
           <h3>游戏原型</h3>
           {[
@@ -313,7 +319,7 @@ function Project() {
         </div>
         <a className="next-build reveal" href={import.meta.env.BASE_URL + 'herb-jianghu/'}>
           <div className="next-build-index">
-            <span>BUILD / 02</span>
+            <span>BUILD / 03</span>
             <span>COZY WUXIA PROTOTYPE</span>
           </div>
           <div className="next-build-copy">

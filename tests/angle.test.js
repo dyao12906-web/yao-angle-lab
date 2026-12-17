@@ -28,3 +28,19 @@ test('recent 100 reviews remain local and newest first',()=>{
   assert.equal(loadEvaluationRecords().length,100)
   assert.equal(loadEvaluationRecords()[0].id,102)
 })
+
+import { evaluationCsv, protectCsvCell } from '../src/angle-lab/evaluation.js'
+test('review flags survive CSV export, including unreviewed legacy rows',()=>{
+  const row={brief:defaultBrief,angles:[{title:'A,"B"',feedback:'keep'}]}
+  const csv=evaluationCsv([null,{},row,{...row,checks:{'专家身份与引文来源':'依据不足'}}])
+  assert.equal(csv.split('\r\n').length,3)
+  assert.ok(csv.includes('"A,""B""'))
+  assert.match(csv, /保留/)
+  assert.match(csv, /未复核/)
+  assert.match(csv, /依据不足/)
+  assert.ok(!csv.includes(defaultBrief.source))
+})
+test('spreadsheet-like text stays literal even after whitespace',()=>{
+  for(const value of ['=1','   +2','\t-3','\r\n@ab']) assert.ok(protectCsvCell(value).startsWith("'"))
+  assert.equal(protectCsvCell('普通选题'),'普通选题')
+})

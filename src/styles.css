@@ -2564,3 +2564,10 @@ a.contact-channel:hover strong {
  .case-controls button{font-size:12px;padding:9px 7px}
 }
 @media(prefers-reduced-motion:reduce){.site .reveal{opacity:1;transform:none;transition:none}}
+
+.pulse-feature{display:block;margin-top:60px;padding:clamp(22px,4vw,58px);background:linear-gradient(122deg,#102e29,#17251e);border:1px solid #426858;color:#fff;border-radius:18px;position:relative;overflow:hidden}
+.pulse-feature:after{content:'';position:absolute;width:55%;aspect-ratio:1;right:-20%;top:-45%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 18px,#bbf4ba35 19px 20px);pointer-events:none}
+.pulse-feature span,.pulse-feature strong{color:var(--lime);font-size:14px}
+.pulse-feature h3{font-size:clamp(23px,3vw,44px);margin:28px 0 12px;line-height:1.35}
+.pulse-feature p{max-width:570px;line-height:1.85;color:#d4e3de;margin:0 0 26px}
+.pulse-feature:is(:hover,:focus-visible){border-color:var(--lime)}

@@ -1,3 +1,4 @@
+import { evidenceGaps } from './sampleData.js'
 const STORAGE_KEY = 'angle-lab-evaluations-v1'
 const MAX_RECORDS = 100
 
@@ -17,19 +18,18 @@ export function saveEvaluationRecord(record) {
   return nextRecords
 }
 
-function protectCsvCell(value) {
+export function protectCsvCell(value) {
   const text = String(value ?? '')
     .replaceAll('"', '""')
     .replaceAll(/\r?\n/g, ' ')
-  return /^[=+\-@]/.test(text) ? `'${text}` : text
+  return /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text
 }
 
 function csvCell(value) {
   return `"${protectCsvCell(value)}"`
 }
 
-export function downloadEvaluationCsv(records) {
-  if (!records.length) return false
+export function evaluationCsv(records) {
 
   const headers = [
     '保存时间',
@@ -45,10 +45,11 @@ export function downloadEvaluationCsv(records) {
     '推荐理由',
     '风险提示',
     '人工判断',
+    ...evidenceGaps.map(gap => '整组复核·' + gap),
   ]
 
-  const rows = records.flatMap((record) =>
-    record.angles.map((angle) => [
+  const rows = records.filter(record => record?.brief && Array.isArray(record.angles)).flatMap((record) =>
+    record.angles.filter(Boolean).map((angle) => [
       record.savedAt,
       record.mode,
       record.brief.product,
@@ -61,13 +62,19 @@ export function downloadEvaluationCsv(records) {
       angle.hook,
       angle.reason,
       angle.risk,
-      angle.feedback || '未判断',
+      ({keep:'保留',drop:'淘汰'})[angle.feedback] || '未判断',
+      ...evidenceGaps.map(gap => record.checks?.[gap] || '未复核'),
     ]),
   )
 
-  const csv = [headers, ...rows]
+  return [headers, ...rows]
     .map((row) => row.map(csvCell).join(','))
     .join('\r\n')
+}
+
+export function downloadEvaluationCsv(records) {
+  if (!records.length) return false
+  const csv = evaluationCsv(records)
   const blob = new Blob([`\uFEFF${csv}`], {
     type: 'text/csv;charset=utf-8',
   })
@@ -78,6 +85,6 @@ export function downloadEvaluationCsv(records) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
   return true
 }
