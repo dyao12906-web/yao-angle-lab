@@ -146,7 +146,7 @@ function Hero() {
               <ArrowDown />
             </a>
             <a className="button button-quiet" href={import.meta.env.BASE_URL + 'gamepulse/'}>
-              看用户研究
+              GamePulse 研究
               <ArrowUpRight />
             </a>
             <a className="hero-contact-link" href="#contact">
@@ -210,6 +210,14 @@ function Project() {
       </div>
 
       <div className="section-inner">
+        <nav className="project-shortcuts" aria-label="项目直达">
+          <a href={import.meta.env.BASE_URL + 'angle-lab/'}>
+            <strong>Angle Lab</strong><span>AI 选题与资料复核 ↗</span>
+          </a>
+          <a href={import.meta.env.BASE_URL + 'gamepulse/'}>
+            <strong>GamePulse</strong><span>新用户体验研究 · 707 条评论 ↗</span>
+          </a>
+        </nav>
         <div className="project-grid">
           <div className="project-copy reveal">
             <SectionHeading

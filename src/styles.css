@@ -737,12 +737,19 @@ button {
 }
 
 .project-section {
+  scroll-margin-top: 76px;
   padding-top: 24px;
   background:
     radial-gradient(circle at 80% 52%, rgba(215, 255, 100, 0.045), transparent 26%),
     var(--bg);
 }
 
+.project-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 clamp(38px,6vw,84px)}
+.project-shortcuts a{display:grid;gap:10px;border:1px solid var(--line);padding:20px 24px;color:var(--paper);border-radius:12px;background:#171a17}
+.project-shortcuts a:is(:hover,:focus-visible){border-color:var(--lime)}
+.project-shortcuts strong{font-size:clamp(23px,2.4vw,36px);line-height:1.15}
+.project-shortcuts span{font-size:14px;line-height:1.6;color:var(--lime)}
+.project-section .project-topline{margin-bottom:24px}
 .project-topline {
   display: flex;
   width: var(--page-width);

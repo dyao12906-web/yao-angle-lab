@@ -386,6 +386,26 @@ function BuildNote({ apiConnected }) {
   )
 }
 
+const mainSite = 'https://yao-angle-lab.netlify.app/angle-lab/'
+const release = '0.3'
+function MainSiteLink() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 6000)
+    fetch(new URL('../angle-version.txt', mainSite), {
+      cache: 'no-store', credentials: 'omit', signal: controller.signal,
+    }).then(response => response.ok ? response.text() : '')
+      .then(text => { if (!controller.signal.aborted) setReady(text.trim() === release) })
+      .catch(() => {})
+      .finally(() => clearTimeout(timeout))
+    return () => { clearTimeout(timeout); controller.abort() }
+  }, [])
+  return ready
+    ? <a href={mainSite}> 前往主站 v{release} ↗</a>
+    : <a href={import.meta.env.BASE_URL + '#project'}> 查看全部项目 ↗</a>
+}
+
 function AngleLab() {
   const [brief, setBrief] = useState(defaultBrief)
   const [submittedBrief, setSubmittedBrief] = useState(defaultBrief)
@@ -447,7 +467,7 @@ function AngleLab() {
       nextMode = 'fallback'
       nextNotice =
         error?.message === 'static'
-          ? '此静态站仅提供本地示例。真实模型请使用主站。'
+          ? '当前为静态演示，使用本地示例，未调用模型。可体验筛选、复核和导出。'
           : error?.message === '尚未配置 AI_API_KEY。'
           ? '尚未配置密钥，本次使用本地示例数据。'
           : 'AI 接口暂不可用，本次使用本地示例数据。'
@@ -515,12 +535,12 @@ function AngleLab() {
             <p>
               面向健康消费品牌内容运营者的选题与风险检查工具。输入用户问题，
               得到五个备选角度。只填写公开资料，请勿输入个人信息或客户记录。
-              {import.meta.env.BASE_URL !== '/' && <a href="https://yao-angle-lab.netlify.app/angle-lab/"> 前往主站 ↗</a>}
+              {import.meta.env.BASE_URL !== '/' && <MainSiteLink />}
             </p>
             <div className="hero-status-grid">
               <div>
                 <span>VERSION</span>
-                <strong>0.3 / REVIEW</strong>
+                <strong>{release} / REVIEW</strong>
               </div>
               <div>
                 <span>RISK MODE</span>

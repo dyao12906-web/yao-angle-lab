@@ -5,6 +5,12 @@
 [functions]
   directory = "netlify/functions"
 
+[[headers]]
+  for = "/angle-version.txt"
+  [headers.values]
+    Access-Control-Allow-Origin = "https://dyao12906-web.github.io"
+    Cache-Control = "no-store"
+
 [[redirects]]
   from = "/api/generate"
   to = "/.netlify/functions/generate"
