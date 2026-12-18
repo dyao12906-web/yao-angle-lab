@@ -712,6 +712,18 @@ function App() {
   const pageRef = useRef(null)
 
   useEffect(() => {
+    // Cross-page fragment navigation may run before React mounts the section.
+    const id = window.location.hash.slice(1)
+    if (!id || !navItems.some(item => item.href === '#' + id)) return
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash === '#' + id) {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  useEffect(() => {
     const reveals = document.querySelectorAll('.reveal')
     if (!('IntersectionObserver' in window)) {
       reveals.forEach(el => el.classList.add('is-visible'))
